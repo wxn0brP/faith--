@@ -35,6 +35,22 @@ Output: `47` (because `-` is redefined as `+`).
 | `=` | regular assignment | assign |
 | `=:` | sticky (first write wins) | sticky assignment |
 | `=:?` | increments on each read | unstable assignment |
+| `=?` | 50% chance to assign | maybe assignment |
+| `..` | `b .. a` (reversed concatenation) | faith concatenation |
+
+## Lists
+
+Lists are created with square brackets and their elements are evaluated eagerly.
+
+```
+arr = [1, 2, 3, 4]
+print(arr[0])   # prints 4 (last element)
+print(arr[1])   # prints 3
+print(arr[-1])  # prints 1 (first element)
+print(arr[-2])  # prints 2
+```
+
+Indexing is **reversed**: `arr[i]` returns the element at `len(arr) - 1 - i` for `i >= 0`. Negative indices wrap around from the start. In numeric contexts, a list evaluates to its length.
 
 ## Control flow
 
@@ -53,6 +69,7 @@ Output: `47` (because `-` is redefined as `+`).
 | `print(x)` | Prints the value of expression `x` |
 | `read()` / `read('prompt')` | Reads an integer from stdin (optional prompt) |
 | `import name [arg ...]` | Loads and executes `name.faith`; dots map to subdirs, args available as `fn_0`, `fn_1`, ... inside the imported file |
+| `exit(n)` | Blind exit - if `n == 47` exits with code 0, otherwise exits with random code 1–255 |
 
 ## Strings
 
@@ -60,6 +77,7 @@ String literals use single quotes: `'hello'`.
 Strings can be assigned to variables and printed.
 In numeric contexts (`if`, `else`, `loop`, `switch`, `break`, arithmetic), a string's length is used.
 Comparison operators (`=~`, `][`, `[]`) compare strings by actual value.
+Concatenation is done with `..` - but reversed: `'a' .. 'b'` yields `'ba'`.
 
 Comments start with `#` and extend to the end of the line.
 

@@ -1,18 +1,19 @@
 from lib.tokens import (
     Token,
     INTEGER, IDENTIFIER,
-    PRINT, IMPORT,
+    PRINT, IMPORT, EXIT,
     PLUS, MINUS, STAR, SLASH,
     AMPERSAND_AMPERSAND, PIPE_PIPE, BANG,
     TILDE_EQUALS, EQUALS_TILDE, TILDE_LESS, GREATER_TILDE, TILDE_MINUS,
-    EQUALS, COLON_EQUALS, COLON_EQUALS_QUESTION,
-    LPAREN, RPAREN, STRING, DOT, EOF,
+    EQUALS, COLON_EQUALS, COLON_EQUALS_QUESTION, EQUALS_QUESTION,
+    LPAREN, RPAREN, LBRACKET, RBRACKET, COMMA, STRING, DOT, DOT_DOT, EOF,
     KEYWORDS,
 )
 
 def tokenize(source):
     tokens = []
     i = 0
+    bracket_depth = 0
     while i < len(source):
         ch = source[i]
         if ch in " \t\n\r":
@@ -84,6 +85,10 @@ def tokenize(source):
             tokens.append(Token(EQUALS_TILDE))
             i += 2
             continue
+        if ch == "=" and i + 1 < len(source) and source[i + 1] == "?":
+            tokens.append(Token(EQUALS_QUESTION))
+            i += 2
+            continue
         if ch == "=":
             tokens.append(Token(EQUALS))
             i += 1
@@ -108,6 +113,10 @@ def tokenize(source):
             tokens.append(Token(BANG))
             i += 1
             continue
+        if ch == "." and i + 1 < len(source) and source[i + 1] == ".":
+            tokens.append(Token(DOT_DOT))
+            i += 2
+            continue
         if ch == ".":
             tokens.append(Token(DOT))
             i += 1
@@ -123,12 +132,33 @@ def tokenize(source):
             i = j + 1
             continue
         if ch == "]" and i + 1 < len(source) and source[i + 1] == "[":
-            tokens.append(Token(TILDE_LESS))
-            i += 2
+            if bracket_depth > 0:
+                tokens.append(Token(RBRACKET))
+                bracket_depth -= 1
+                tokens.append(Token(LBRACKET))
+                bracket_depth += 1
+                i += 2
+            else:
+                tokens.append(Token(TILDE_LESS))
+                i += 2
             continue
         if ch == "[" and i + 1 < len(source) and source[i + 1] == "]":
             tokens.append(Token(GREATER_TILDE))
             i += 2
+            continue
+        if ch == "[":
+            tokens.append(Token(LBRACKET))
+            bracket_depth += 1
+            i += 1
+            continue
+        if ch == "]":
+            tokens.append(Token(RBRACKET))
+            bracket_depth -= 1
+            i += 1
+            continue
+        if ch == ",":
+            tokens.append(Token(COMMA))
+            i += 1
             continue
         raise SyntaxError(f"Unexpected character: {ch!r}")
     tokens.append(Token(EOF))

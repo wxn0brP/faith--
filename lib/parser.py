@@ -1,16 +1,18 @@
 from lib.tokens import (
     INTEGER, IDENTIFIER,
-    PRINT, READ, IMPORT, IF, ELSE, LOOP, SWITCH, BREAK, END,
+    PRINT, READ, IMPORT, IF, ELSE, LOOP, SWITCH, BREAK, END, EXIT,
     PLUS, MINUS, STAR, SLASH,
     AMPERSAND_AMPERSAND, PIPE_PIPE, BANG,
     TILDE_EQUALS, EQUALS_TILDE, TILDE_LESS, GREATER_TILDE, TILDE_MINUS,
-    EQUALS, COLON_EQUALS, COLON_EQUALS_QUESTION,
-    LPAREN, RPAREN, STRING, DOT, EOF,
+    EQUALS, COLON_EQUALS, COLON_EQUALS_QUESTION, EQUALS_QUESTION,
+    LPAREN, RPAREN, LBRACKET, RBRACKET, COMMA, STRING, DOT, DOT_DOT, EOF,
 )
 
 from lib.ast import (
     Integer,
     String,
+    ArrayList,
+    Index,
     Variable,
     BinOp,
     UnaryOp,
@@ -22,7 +24,8 @@ from lib.ast import (
     Loop,
     Switch,
     Break,
-    Import
+    Import,
+    Exit
 )
 
 class Parser:
@@ -66,6 +69,8 @@ class Parser:
             return self.parse_read()
         if tok.kind == IMPORT:
             return self.parse_import()
+        if tok.kind == EXIT:
+            return self.parse_exit()
         if tok.kind == END:
             return None
         if tok.kind == IDENTIFIER:
@@ -145,6 +150,13 @@ class Parser:
             args.append(tok.value)
         return Import(".".join(parts), args)
 
+    def parse_exit(self):
+        self.consume(EXIT)
+        self.consume(LPAREN)
+        expr = self.parse_expr()
+        self.consume(RPAREN)
+        return Exit(expr)
+
     def parse_assign(self):
         name_tok = self.consume(IDENTIFIER)
         name = name_tok.value
@@ -158,6 +170,9 @@ class Parser:
         elif tok.kind == COLON_EQUALS_QUESTION:
             self.consume(COLON_EQUALS_QUESTION)
             kind = "unstable"
+        elif tok.kind == EQUALS_QUESTION:
+            self.consume(EQUALS_QUESTION)
+            kind = "maybe"
         else:
             raise SyntaxError(f"Expected assignment, got {tok.kind}({tok.value})")
         value = self.parse_expr()
@@ -191,12 +206,14 @@ class Parser:
 
     def parse_additive(self):
         left = self.parse_multiplicative()
-        while self.peek().kind in (PLUS, MINUS, TILDE_MINUS):
+        while self.peek().kind in (PLUS, MINUS, TILDE_MINUS, DOT_DOT):
             op = self.consume().kind
             if op == PLUS:
                 op_str = "+"
             elif op == MINUS:
                 op_str = "-"
+            elif op == DOT_DOT:
+                op_str = ".."
             else:
                 op_str = "~-"
             right = self.parse_multiplicative()
@@ -221,7 +238,13 @@ class Parser:
             self.consume(MINUS)
             operand = self.parse_unary()
             return UnaryOp("-", operand)
-        return self.parse_primary()
+        node = self.parse_primary()
+        while self.peek().kind == LBRACKET:
+            self.consume(LBRACKET)
+            index = self.parse_expr()
+            self.consume(RBRACKET)
+            node = Index(node, index)
+        return node
 
     def parse_primary(self):
         tok = self.peek()
@@ -236,12 +259,25 @@ class Parser:
             return Variable(tok.value)
         if tok.kind == READ:
             return self.parse_read_expr()
+        if tok.kind == LBRACKET:
+            return self.parse_array_literal()
         if tok.kind == LPAREN:
             self.consume(LPAREN)
             expr = self.parse_expr()
             self.consume(RPAREN)
             return expr
         raise SyntaxError(f"Unexpected token: {tok.kind}({tok.value})")
+
+    def parse_array_literal(self):
+        self.consume(LBRACKET)
+        elements = []
+        if self.peek().kind != RBRACKET:
+            elements.append(self.parse_expr())
+            while self.peek().kind == COMMA:
+                self.consume(COMMA)
+                elements.append(self.parse_expr())
+        self.consume(RBRACKET)
+        return ArrayList(elements)
 
     def parse_read_expr(self):
         self.consume(READ)

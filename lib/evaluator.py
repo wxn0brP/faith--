@@ -1,8 +1,11 @@
 import os
 import random
+import sys
 from lib.ast import (
     Integer,
     String,
+    ArrayList,
+    Index,
     Variable,
     BinOp,
     UnaryOp,
@@ -14,7 +17,8 @@ from lib.ast import (
     Loop,
     Switch,
     Break,
-    Import
+    Import,
+    Exit
 )
 
 class Evaluator:
@@ -36,6 +40,8 @@ class Evaluator:
         val = self.eval_expr(expr)
         if isinstance(val, str):
             return len(val)
+        if isinstance(val, list):
+            return len(val)
         return val
 
     def eval_expr(self, expr):
@@ -43,6 +49,22 @@ class Evaluator:
             return expr.value
         if isinstance(expr, String):
             return expr.value
+        if isinstance(expr, ArrayList):
+            return [self.eval_expr(e) for e in expr.elements]
+        if isinstance(expr, Index):
+            target = self.eval_expr(expr.target)
+            index = self.eval_num(expr.index)
+            if not isinstance(target, list):
+                raise RuntimeError("Can only index into lists")
+            if not target:
+                raise RuntimeError("Index out of range")
+            if index >= 0:
+                actual = len(target) - 1 - index
+            else:
+                actual = abs(index) - 1
+            if actual < 0 or actual >= len(target):
+                raise RuntimeError("Index out of range")
+            return target[actual]
         if isinstance(expr, Read):
             return self.read_int(expr.prompt)
         if isinstance(expr, Variable):
@@ -61,6 +83,14 @@ class Evaluator:
                     return 1 if left < right else 0
                 if expr.op == "[]":
                     return 1 if left > right else 0
+            if expr.op == "..":
+                left = self.eval_expr(expr.left)
+                right = self.eval_expr(expr.right)
+                if not isinstance(left, str):
+                    left = str(left)
+                if not isinstance(right, str):
+                    right = str(right)
+                return right + left
             left = self.eval_num(expr.left)
             right = self.eval_num(expr.right)
             if expr.op == "+":
@@ -119,6 +149,12 @@ class Evaluator:
                         self.exec(stmt.body)
             elif isinstance(stmt, Import):
                 self.exec_import(stmt)
+            elif isinstance(stmt, Exit):
+                n = self.eval_num(stmt.expr)
+                if n == 47:
+                    sys.exit(0)
+                else:
+                    sys.exit(random.randint(1, 255))
             i += 1
 
     def exec_import(self, stmt):
@@ -155,4 +191,8 @@ class Evaluator:
             self.sticky.add(stmt.target)
         elif stmt.kind == "unstable":
             self.unstable.add(stmt.target)
+        elif stmt.kind == "maybe":
+            if random.random() < 0.5:
+                self.variables[stmt.target] = self.eval_expr(stmt.value)
+            return
         self.variables[stmt.target] = self.eval_expr(stmt.value)
