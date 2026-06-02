@@ -1,0 +1,56 @@
+{
+	"comments": {
+		"lineComment": {
+			"comment": "#",
+			"noIndent": false
+		}
+	},
+	"brackets": [
+		[
+			"(",
+			")"
+		],
+		[
+			"[",
+			"]"
+		]
+	],
+	"autoClosingPairs": [
+		{
+			"open": "(",
+			"close": ")"
+		},
+		{
+			"open": "[",
+			"close": "]"
+		},
+		{
+			"open": "'",
+			"close": "'",
+			"notIn": [
+				"string",
+				"comment"
+			]
+		}
+	],
+	"surroundingPairs": [
+		{
+			"open": "(",
+			"close": ")"
+		},
+		{
+			"open": "[",
+			"close": "]"
+		},
+		{
+			"open": "'",
+			"close": "'"
+		}
+	],
+	"folding": {
+		"markers": {
+			"start": "^\\s*(graph|if|else|loop|switch|break)\\b",
+			"end": "^\\s*end\\b"
+		}
+	}
+}

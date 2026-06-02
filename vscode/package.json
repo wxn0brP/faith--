@@ -1,0 +1,42 @@
+{
+	"name": "@wxn0brp/faith--vscode",
+	"displayName": "Faith--",
+	"description": "Syntax highlighting and support for `.faith` files.",
+	"version": "0.0.1",
+	"publisher": "wxn0brP",
+	"license": "MIT",
+	"main": "./extension.js",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/wxn0brP/faith--.git"
+	},
+	"activationEvents": [],
+	"engines": {
+		"vscode": "^1.90.0"
+	},
+	"categories": [
+		"Programming Languages"
+	],
+	"contributes": {
+		"languages": [
+			{
+				"id": "faith--",
+				"aliases": [
+					"Faith--",
+					"faith--"
+				],
+				"extensions": [
+					".faith"
+				],
+				"configuration": "./language-configuration.json"
+			}
+		],
+		"grammars": [
+			{
+				"language": "faith--",
+				"scopeName": "source.faith--",
+				"path": "./syntaxes/faith.tmLanguage.json"
+			}
+		]
+	}
+}
