@@ -1,0 +1,158 @@
+# Faith-- snake
+# Turn based snake controlled by numeric input:
+# 4 left, 5 down, 6 right, 8 up, 0 quit.
+
+print('=== snake ===')
+print('controls: 4 left, 5 down, 6 right, 8 up, 0 quit')
+
+width = 10
+height = 8
+snake = [[4, 3], [3, 3], [2, 3]]
+foods = [[7, 3], [7, 6], [1, 6], [8, 1], [5, 5], [1, 1]]
+food_index = 0
+score = 0
+dx = 1
+dy = 0
+alive = 1
+won = 0
+
+graph direction_ok action
+    left = action =~ 4
+    down = action =~ 5
+    right = action =~ 6
+    up = action =~ 8
+    first = left - down
+    second = right - up
+    first - second
+end
+
+switch alive
+    food = summon '
+        const foods = args[0]
+        const index = args[1]
+        return foods[index] ?? foods[foods.length - 1]
+    ' foods food_index
+
+    board = summon '
+        const width = args[0]
+        const height = args[1]
+        const snake = args[2]
+        const food = args[3]
+        const score = args[4]
+        const lines = []
+
+        for (let y = 0; y < height; y += 1) {
+            let line = ""
+            for (let x = 0; x < width; x += 1) {
+                let ch = "."
+                if (food[0] === x && food[1] === y) {
+                    ch = "*"
+                }
+                for (let i = snake.length - 1; i >= 0; i -= 1) {
+                    const part = snake[i]
+                    if (part[0] === x && part[1] === y) {
+                        ch = i === 0 ? "S" : "o"
+                    }
+                }
+                line += ch
+            }
+            lines.push(line)
+        }
+
+        return "score: " + score + "\n" + lines.join("\n")
+    ' width height snake food score
+    print(board)
+
+    print('move:')
+    action = read('> ')
+
+    quit = action =~ 0
+    else quit
+        alive = 0
+    end
+
+    valid = direction_ok(action)
+    not_valid = valid =~ 0
+    not_quit = quit =~ 0
+    invalid = not_valid * not_quit
+    else invalid
+        print('invalid input')
+    end
+
+    up = action =~ 8
+    else up
+        dx = 0
+        dy = -1
+    end
+
+    right = action =~ 6
+    else right
+        dx = 1
+        dy = 0
+    end
+
+    down = action =~ 5
+    else down
+        dx = 0
+        dy = 1
+    end
+
+    left = action =~ 4
+    else left
+        dx = -1
+        dy = 0
+    end
+
+    else valid
+        result = summon '
+            const width = args[0]
+            const height = args[1]
+            const snake = args[2]
+            const food = args[3]
+            const dx = args[4]
+            const dy = args[5]
+
+            const head = snake[0]
+            const next = [head[0] + dx, head[1] + dy]
+            const ate = next[0] === food[0] && next[1] === food[1]
+            const body = ate ? snake : snake.slice(0, -1)
+
+            let hit = next[0] < 0 || next[0] >= width || next[1] < 0 || next[1] >= height
+            for (const part of body) {
+                if (part[0] === next[0] && part[1] === next[1]) {
+                    hit = true
+                }
+            }
+
+            return [hit ? 0 : 1, [next, ...body], ate ? 1 : 0]
+        ' width height snake food dx dy
+
+        alive = result[2]
+        snake = result[1]
+        ate = result[0]
+
+        else ate
+            score = score - 1
+            food_index = food_index - 1
+        end
+
+        done = food_index =~ 6
+        else done
+            won = 1
+            alive = 0
+        end
+    end
+end
+
+else won
+    print('you ate every snack')
+    print('final score:')
+    print(score)
+end
+
+lost = won =~ 0
+else lost
+    print('game over')
+    print('final score:')
+    print(score)
+end

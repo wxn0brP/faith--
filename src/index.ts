@@ -10,6 +10,7 @@ import {
 	compileFaithToJsBody,
 	compileFaithToJsModule,
 } from "./compiler";
+import { repl } from "./repl";
 import { createFaithRuntime, FaithRuntime } from "./runtime";
 
 export * from "./ast";
@@ -72,6 +73,7 @@ async function runCli(argv: string[]): Promise<void> {
 			"bundle-full": { type: "boolean", short: "c" },
 			emit: { type: "boolean", short: "e" },
 			help: { type: "boolean", short: "h" },
+			repl: { type: "boolean", short: "r" },
 		},
 	});
 
@@ -80,10 +82,21 @@ async function runCli(argv: string[]): Promise<void> {
 		return;
 	}
 
-	const selectedModes = Number(Boolean(values.bundle)) + Number(Boolean(values["bundle-full"])) + Number(Boolean(values.emit));
+	const positionalRepl = positionals[0] === "repl";
+	const selectedModes =
+		Number(Boolean(values.bundle)) +
+		Number(Boolean(values["bundle-full"])) +
+		Number(Boolean(values.emit)) +
+		Number(Boolean(values.repl)) +
+		Number(positionalRepl);
 	if (selectedModes > 1) {
-		process.stderr.write("Choose only one of --emit, --bundle, or --bundle-full.\n");
+		process.stderr.write("Choose only one of --emit, --bundle, --bundle-full, or --repl.\n");
 		process.exit(1);
+	}
+
+	if (values.repl || positionalRepl) {
+		await repl(runFaithSource);
+		return;
 	}
 
 	if (values.bundle) {
@@ -135,6 +148,8 @@ function printUsage(): void {
 	console.log("  --emit, -e 	                    show js output");
 	console.log("  --bundle, -b                     bundle to one file");
 	console.log("  --bundle-full, -c                bundle to one file with runtime pasted");
+	console.log("  --repl, -r                       start interactive repl");
+	console.log("  repl                             start interactive repl");
 }
 
 const isMain = import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url);
