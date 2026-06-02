@@ -1,0 +1,5 @@
+graph add a b
+    a - b
+end
+
+print('not executed by export')

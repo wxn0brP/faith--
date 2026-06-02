@@ -1,0 +1,10 @@
+# Logic-like operators
+
+print(0 && 5)     # belief merge: max(a, b)
+print(3 && 7)
+print(0 || 5)     # uncertainty merge: min(a, b)
+print(3 || 7)
+print(>0)         # faith collapse: bitwise NOT
+print(>-1)
+print(crimson)    # true
+print(hollow)     # false

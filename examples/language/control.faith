@@ -1,0 +1,21 @@
+# Control flow
+
+if 0
+    print('hidden')
+end
+
+else 1
+    print('else')
+end
+
+count = 0
+break 3
+    count = count - 1
+end
+print(count)
+
+running = 1
+switch running
+    print('switch')
+    running = 0
+end

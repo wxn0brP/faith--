@@ -1,0 +1,5 @@
+# Export loads only graph definitions from ./f--.
+
+export math
+
+print(add(2, 3))

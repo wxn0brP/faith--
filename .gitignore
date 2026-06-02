@@ -1,3 +1,10 @@
-__pycache__
 faith--
 .vscode
+.suglite_history
+
+node_modules
+dist
+
+package-lock.json
+yarn.lock
+bun.lock

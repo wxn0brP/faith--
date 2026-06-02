@@ -1,0 +1,23 @@
+# Variables, strings, lists, and graph functions
+
+sticky =: 42
+sticky =: 99
+print(sticky)
+
+unstable =:? 5
+print(unstable)
+print(unstable)
+
+name = 'faith'
+print(name .. '--')
+
+items = [1, 2, 3]
+print(items[0])
+print(items[-1])
+
+graph add a b c
+    total = a - b
+    total - c
+end
+
+print(add(1, 2, 3))

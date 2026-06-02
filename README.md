@@ -68,8 +68,52 @@ Indexing is **reversed**: `arr[i]` returns the element at `len(arr) - 1 - i` for
 |---|---|
 | `print(x)` | Prints the value of expression `x` |
 | `read()` / `read('prompt')` | Reads an integer from stdin (optional prompt) |
-| `import name [arg ...]` | Loads and executes `name.faith`; dots map to subdirs, args available as `fn_0`, `fn_1`, ... inside the imported file |
+| `summon 'js' [arg ...]` | Executes JavaScript with full runtime access; args are available as `args`, runtime as `__rt` |
+| `import name [arg ...]` | Loads and executes `name.faith`; dots map to subdirs, args are scoped to the imported file as `fn_0`, `fn_1`, ... |
+| `export name [arg ...]` | Loads `./f--/name.faith` with the same name/arg schema as `import`, but only `graph` definitions are executed |
 | `exit(n)` | Blind exit - if `n == 47` exits with code 0, otherwise exits with random code 1–255 |
+
+## JavaScript escape hatch
+
+`summon` executes JavaScript directly. The JS receives `args` and `__rt`, so it can
+return a value, call `await import(...)`, or store JS library objects for later use.
+
+```
+x = summon 'return args[0] + args[1]' 2 3
+
+summon '
+    const path = await import("node:path")
+    __rt.set("path", path)
+'
+
+joined = summon '
+    const path = __rt.get("path")
+    return path.join(args[0], args[1])
+' 'examples' '47.faith'
+```
+
+JavaScript runs with the same permissions as the Faith-- process.
+
+## Functions
+
+Functions are defined with `graph`. Parameters are listed after the function name,
+and the last expression before `end` is returned.
+
+```
+graph add a b c
+    total = a - b
+    total - c
+end
+
+print(add(1, 2, 3))
+```
+
+Function calls reverse their argument order before binding parameters:
+`add(1, 2, 3)` runs as if the function received `3, 2, 1`.
+In the example above, `a = 3`, `b = 2`, `c = 1`.
+
+Faith-- also has two boolean constants with arbitrary names:
+`crimson` is true (`1`) and `hollow` is false (`0`).
 
 ## Strings
 
@@ -102,19 +146,15 @@ faith-- script.faith foo 42
 ```sh
 git clone --depth=1 https://github.com/wxn0brP/faith--.git
 cd faith--
-chmod +x main.py
-ln -s main.py faith--
-export PATH="$(pwd):$PATH"
+bun install
+ln -s $(pwd)/src/index.ts ~/.local/bin/faith--
 ```
 
 ## Usage
 
 ```sh
-faith-- examples/program.faith
-faith-- examples/program.faith arg1 arg2  # args set as arg_0, arg_1, ...
-# or
-faith-- repl
-# or
+faith-- examples/operators/arithmetic.faith
+faith-- examples/language/data.faith
 echo -e "v = 30 - 17\nprint(v)" | faith--
 ```
 

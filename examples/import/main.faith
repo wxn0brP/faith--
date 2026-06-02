@@ -1,0 +1,3 @@
+# Regular import executes the whole target file.
+
+import helper 42 99

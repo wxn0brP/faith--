@@ -1,0 +1,16 @@
+# Direct JavaScript escape hatch
+
+x = summon 'return args[0] + args[1]' 2 3
+print(x)
+
+summon '
+    const path = await import("node:path")
+    __rt.set("path", path)
+'
+
+joined = summon '
+    const path = __rt.get("path")
+    return path.join(args[0], args[1])
+' 'examples' '47.faith'
+
+print(joined)
