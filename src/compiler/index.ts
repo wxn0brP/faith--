@@ -35,7 +35,7 @@ export function filterProgram(stmts: Stmt[], options: { onlyFunctions?: boolean 
 	if (!options.onlyFunctions) {
 		return stmts;
 	}
-	return stmts.filter((stmt) => stmt.type === "FunctionDef");
+	return stmts.filter((stmt) => stmt.type === "FunctionDef" || stmt.type === "Import" || stmt.type === "Export");
 }
 
 export function compileFaithToJsModule(source: string, options: CompileModuleOptions = {}): string {

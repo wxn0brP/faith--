@@ -66,6 +66,10 @@ export function numericValue(value: FaithValue): number {
 		assertOperable(value);
 		return value.length;
 	}
+	if (typeof value === "object" && value !== null) {
+		assertOperable(value);
+		return Object.keys(value).length;
+	}
 	throw new RuntimeError("Cannot use opaque JS value in Faith operator");
 }
 

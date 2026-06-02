@@ -1,4 +1,4 @@
-import { ArrayExpr, Expr, ReadExpr, SummonExpr } from "../ast";
+import { ArrayExpr, Expr, ObjectExpr, SummonExpr } from "../ast";
 import { TokenKind } from "../tokens";
 import { binOp, unaryOp } from "./nodes";
 import { ParserState } from "./state";
@@ -8,17 +8,6 @@ export class ExpressionParser {
 
 	parseExpr(): Expr {
 		return this.parseSemanticDrift();
-	}
-
-	parseReadExpr(): ReadExpr {
-		this.state.consume(TokenKind.Read);
-		this.state.consume(TokenKind.LParen);
-		let prompt: string | null = null;
-		if (this.state.peek().kind === TokenKind.String) {
-			prompt = String(this.state.consume(TokenKind.String).value);
-		}
-		this.state.consume(TokenKind.RParen);
-		return { type: "Read", prompt };
 	}
 
 	private parseSemanticDrift(): Expr {
@@ -87,14 +76,30 @@ export class ExpressionParser {
 			return unaryOp("-", this.parseUnary());
 		}
 
-		let node = this.parsePrimary();
-		while (this.state.peek().kind === TokenKind.LBracket) {
-			this.state.consume(TokenKind.LBracket);
-			const index = this.parseExpr();
-			this.state.consume(TokenKind.RBracket);
-			node = { type: "Index", target: node, index };
+		return this.parsePostfix(this.parsePrimary());
+	}
+
+	parsePostfix(node: Expr): Expr {
+		while (true) {
+			if (this.state.peek().kind === TokenKind.LBracket) {
+				this.state.consume(TokenKind.LBracket);
+				const index = this.parseExpr();
+				this.state.consume(TokenKind.RBracket);
+				node = { type: "Index", target: node, index };
+				continue;
+			}
+			if (this.state.peek().kind === TokenKind.Dot) {
+				this.state.consume(TokenKind.Dot);
+				const key = String(this.state.consume(TokenKind.Identifier).value);
+				node = { type: "Member", target: node, key };
+				continue;
+			}
+			if (this.state.peek().kind === TokenKind.LParen) {
+				node = this.parseCall(node);
+				continue;
+			}
+			return node;
 		}
-		return node;
 	}
 
 	private parsePrimary(): Expr {
@@ -114,12 +119,7 @@ export class ExpressionParser {
 				if (tok.value === "hollow") {
 					return { type: "Integer", value: 0 };
 				}
-				if (this.state.peek().kind === TokenKind.LParen) {
-					return this.parseCall(String(tok.value));
-				}
 				return { type: "Variable", name: String(tok.value) };
-			case TokenKind.Read:
-				return this.parseReadExpr();
 			case TokenKind.Summon:
 				return this.parseSummonExpr();
 			case TokenKind.LBracket:
@@ -135,10 +135,13 @@ export class ExpressionParser {
 		}
 	}
 
-	private parseArrayLiteral(): ArrayExpr {
+	private parseArrayLiteral(): ArrayExpr | ObjectExpr {
 		this.state.consume(TokenKind.LBracket);
 		const elements: Expr[] = [];
 		if (this.state.peek().kind !== TokenKind.RBracket) {
+			if (this.state.peek().kind === TokenKind.String && this.state.peekAt(1).kind === TokenKind.Colon) {
+				return this.parseObjectLiteral();
+			}
 			elements.push(this.parseExpr());
 			while (this.state.peek().kind === TokenKind.Comma) {
 				this.state.consume(TokenKind.Comma);
@@ -149,7 +152,23 @@ export class ExpressionParser {
 		return { type: "Array", elements };
 	}
 
-	private parseCall(name: string): Expr {
+	private parseObjectLiteral(): ObjectExpr {
+		const entries: ObjectExpr["entries"] = [];
+		while (this.state.peek().kind !== TokenKind.RBracket) {
+			const key = String(this.state.consume(TokenKind.String).value);
+			this.state.consume(TokenKind.Colon);
+			const value = this.parseExpr();
+			entries.push({ key, value });
+			if (this.state.peek().kind !== TokenKind.Comma) {
+				break;
+			}
+			this.state.consume(TokenKind.Comma);
+		}
+		this.state.consume(TokenKind.RBracket);
+		return { type: "Object", entries };
+	}
+
+	private parseCall(target: Expr): Expr {
 		this.state.consume(TokenKind.LParen);
 		const args: Expr[] = [];
 		if (this.state.peek().kind !== TokenKind.RParen) {
@@ -160,7 +179,7 @@ export class ExpressionParser {
 			}
 		}
 		this.state.consume(TokenKind.RParen);
-		return { type: "Call", name, args };
+		return { type: "Call", target, args };
 	}
 
 	parseSummonExpr(): SummonExpr {

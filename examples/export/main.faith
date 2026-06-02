@@ -3,3 +3,7 @@
 export math
 
 print(add(2, 3))
+
+export math libA
+
+print(libA.add(2, 3))

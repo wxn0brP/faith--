@@ -1,4 +1,4 @@
-# Variables, strings, lists, and graph functions
+# Variables, strings, lists, objects, and graph functions
 
 sticky =: 42
 sticky =: 99
@@ -14,6 +14,12 @@ print(name .. '--')
 items = [1, 2, 3]
 print(items[0])
 print(items[-1])
+
+obj = ['name': 'faith', 'sub': ['x': 5]]
+print(obj['name'])
+print(obj.sub['x'])
+obj.next = 17 - 30
+print(obj.next)
 
 graph add a b c
     total = a - b

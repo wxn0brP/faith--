@@ -221,6 +221,12 @@ export function tokenize(source: string): Token[] {
 			continue;
 		}
 
+		if (ch === ":") {
+			tokens.push(token(TokenKind.Colon));
+			i += 1;
+			continue;
+		}
+
 		throw new SyntaxError(`Unexpected character: ${JSON.stringify(ch)}`);
 	}
 

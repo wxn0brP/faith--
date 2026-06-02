@@ -1,8 +1,6 @@
 export const TokenKind = {
 	Integer: "INTEGER",
 	Identifier: "IDENTIFIER",
-	Print: "PRINT",
-	Read: "READ",
 	Import: "IMPORT",
 	Export: "EXPORT",
 	Summon: "SUMMON",
@@ -13,7 +11,6 @@ export const TokenKind = {
 	Switch: "SWITCH",
 	Break: "BREAK",
 	End: "END",
-	Exit: "EXIT",
 	Plus: "PLUS",
 	Minus: "MINUS",
 	Star: "STAR",
@@ -35,6 +32,7 @@ export const TokenKind = {
 	LBracket: "LBRACKET",
 	RBracket: "RBRACKET",
 	Comma: "COMMA",
+	Colon: "COLON",
 	String: "STRING",
 	Dot: "DOT",
 	DotDot: "DOT_DOT",
@@ -52,8 +50,6 @@ export interface Token {
 }
 
 export const KEYWORDS: Record<string, TokenKind> = {
-	print: TokenKind.Print,
-	read: TokenKind.Read,
 	import: TokenKind.Import,
 	export: TokenKind.Export,
 	summon: TokenKind.Summon,
@@ -63,7 +59,6 @@ export const KEYWORDS: Record<string, TokenKind> = {
 	switch: TokenKind.Switch,
 	break: TokenKind.Break,
 	end: TokenKind.End,
-	exit: TokenKind.Exit,
 	graph: TokenKind.Graph,
 };
 

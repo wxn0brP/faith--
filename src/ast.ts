@@ -4,18 +4,18 @@ export type Expr =
 	| IntegerExpr
 	| StringExpr
 	| ArrayExpr
+	| ObjectExpr
 	| IndexExpr
+	| MemberExpr
 	| CallExpr
 	| SummonExpr
 	| VariableExpr
 	| BinOpExpr
-	| UnaryOpExpr
-	| ReadExpr;
+	| UnaryOpExpr;
 
 export type Stmt =
 	| AssignStmt
-	| PrintStmt
-	| ReadStmt
+	| ExprStmt
 	| SummonStmt
 	| IfStmt
 	| ElseStmt
@@ -24,8 +24,9 @@ export type Stmt =
 	| BreakStmt
 	| FunctionDefStmt
 	| ImportStmt
-	| ExportStmt
-	| ExitStmt;
+	| ExportStmt;
+
+export type AssignTarget = string | IndexExpr | MemberExpr;
 
 export interface IntegerExpr {
 	type: "Integer";
@@ -42,15 +43,29 @@ export interface ArrayExpr {
 	elements: Expr[];
 }
 
+export interface ObjectExpr {
+	type: "Object";
+	entries: Array<{
+		key: string;
+		value: Expr;
+	}>;
+}
+
 export interface IndexExpr {
 	type: "Index";
 	target: Expr;
 	index: Expr;
 }
 
+export interface MemberExpr {
+	type: "Member";
+	target: Expr;
+	key: string;
+}
+
 export interface CallExpr {
 	type: "Call";
-	name: string;
+	target: Expr;
 	args: Expr[];
 }
 
@@ -78,26 +93,16 @@ export interface UnaryOpExpr {
 	operand: Expr;
 }
 
-export interface ReadExpr {
-	type: "Read";
-	prompt: string | null;
-}
-
 export interface AssignStmt {
 	type: "Assign";
-	target: string;
+	target: AssignTarget;
 	value: Expr;
 	kind: AssignKind;
 }
 
-export interface PrintStmt {
-	type: "Print";
+export interface ExprStmt {
+	type: "ExprStmt";
 	expr: Expr;
-}
-
-export interface ReadStmt {
-	type: "ReadStmt";
-	prompt: string | null;
 }
 
 export interface SummonStmt {
@@ -154,9 +159,5 @@ export interface ExportStmt {
 	type: "Export";
 	name: string;
 	args: number[];
-}
-
-export interface ExitStmt {
-	type: "Exit";
-	expr: Expr;
+	alias: string | null;
 }

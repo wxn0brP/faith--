@@ -1,4 +1,4 @@
-import { AssignKind, ExportStmt, FunctionDefStmt, ImportStmt, Stmt } from "../ast";
+import { AssignKind, AssignTarget, Expr, ExportStmt, FunctionDefStmt, ImportStmt, Stmt } from "../ast";
 import { TokenKind } from "../tokens";
 import { ExpressionParser } from "./expressions";
 import { ParserState } from "./state";
@@ -28,20 +28,14 @@ export class StatementParser {
 				return this.parseSwitch();
 			case TokenKind.Break:
 				return this.parseBreak();
-			case TokenKind.Print:
-				return this.parsePrint();
-			case TokenKind.Read:
-				return this.parseReadStmt();
 			case TokenKind.Summon:
 				return this.parseSummonStmt();
 			case TokenKind.Import:
 				return this.parseImport();
 			case TokenKind.Export:
 				return this.parseExport();
-			case TokenKind.Exit:
-				return this.parseExit();
 			case TokenKind.Identifier:
-				return this.parseAssign();
+				return this.parseIdentifierStmt();
 			default:
 				throw new SyntaxError(`Unexpected token: ${tok.kind}(${String(tok.value)})`);
 		}
@@ -106,6 +100,14 @@ export class StatementParser {
 			if (this.state.peek().kind === TokenKind.End || this.state.peek().kind === TokenKind.Eof) {
 				break;
 			}
+			if (this.state.peek().kind === TokenKind.Identifier) {
+				const stmtOrReturn = this.parseIdentifierFunctionLine();
+				if (stmtOrReturn.type === "return") {
+					return { body, returnExpr: stmtOrReturn.expr };
+				}
+				body.push(stmtOrReturn.stmt);
+				continue;
+			}
 			if (!this.nextTokenStartsStatement()) {
 				const returnExpr = this.expressions.parseExpr();
 				this.state.skipNewlines();
@@ -120,7 +122,7 @@ export class StatementParser {
 	private nextTokenStartsStatement(): boolean {
 		const kind = this.state.peek().kind;
 		if (kind === TokenKind.Identifier) {
-			return isAssignmentToken(this.state.peekAt(1).kind);
+			return true;
 		}
 		return (
 			kind === TokenKind.Graph ||
@@ -129,25 +131,10 @@ export class StatementParser {
 			kind === TokenKind.Loop ||
 			kind === TokenKind.Switch ||
 			kind === TokenKind.Break ||
-			kind === TokenKind.Print ||
 			kind === TokenKind.Summon ||
 			kind === TokenKind.Import ||
-			kind === TokenKind.Export ||
-			kind === TokenKind.Exit
+			kind === TokenKind.Export
 		);
-	}
-
-	private parsePrint(): Stmt {
-		this.state.consume(TokenKind.Print);
-		this.state.consume(TokenKind.LParen);
-		const expr = this.expressions.parseExpr();
-		this.state.consume(TokenKind.RParen);
-		return { type: "Print", expr };
-	}
-
-	private parseReadStmt(): Stmt {
-		const read = this.expressions.parseReadExpr();
-		return { type: "ReadStmt", prompt: read.prompt };
 	}
 
 	private parseSummonStmt(): Stmt {
@@ -186,7 +173,8 @@ export class StatementParser {
 			args.push(Number(this.state.consume(TokenKind.Integer).value));
 		}
 
-		return { type: "Export", name: parts.join("."), args };
+		const alias = this.state.peek().kind === TokenKind.Identifier ? String(this.state.consume(TokenKind.Identifier).value) : null;
+		return { type: "Export", name: parts.join("."), args, alias };
 	}
 
 	private parseFunctionDef(): FunctionDefStmt {
@@ -206,18 +194,18 @@ export class StatementParser {
 		return { type: "FunctionDef", name, params, body, returnExpr };
 	}
 
-	private parseExit(): Stmt {
-		this.state.consume(TokenKind.Exit);
-		this.state.consume(TokenKind.LParen);
+	private parseIdentifierStmt(): Stmt {
 		const expr = this.expressions.parseExpr();
-		this.state.consume(TokenKind.RParen);
-		return { type: "Exit", expr };
+		if (isAssignmentToken(this.state.peek().kind)) {
+			return this.parseAssignFromTarget(expr);
+		}
+		return { type: "ExprStmt", expr };
 	}
 
-	private parseAssign(): Stmt {
-		const name = String(this.state.consume(TokenKind.Identifier).value);
-		let kind: AssignKind;
+	private parseAssignFromTarget(expr: Expr): Stmt {
+		const target = this.assignTargetFromExpr(expr);
 		const tok = this.state.peek();
+		let kind: AssignKind;
 
 		if (tok.kind === TokenKind.Equals) {
 			this.state.consume(TokenKind.Equals);
@@ -235,7 +223,29 @@ export class StatementParser {
 			throw new SyntaxError(`Expected assignment, got ${tok.kind}(${String(tok.value)})`);
 		}
 
-		return { type: "Assign", target: name, value: this.expressions.parseExpr(), kind };
+		return { type: "Assign", target, value: this.expressions.parseExpr(), kind };
+	}
+
+	private parseIdentifierFunctionLine(): { type: "stmt"; stmt: Stmt } | { type: "return"; expr: Expr } {
+		const expr = this.expressions.parseExpr();
+		if (isAssignmentToken(this.state.peek().kind)) {
+			return { type: "stmt", stmt: this.parseAssignFromTarget(expr) };
+		}
+		this.state.skipNewlines();
+		if (this.state.peek().kind === TokenKind.End || expr.type !== "Call") {
+			return { type: "return", expr };
+		}
+		return { type: "stmt", stmt: { type: "ExprStmt", expr } };
+	}
+
+	private assignTargetFromExpr(expr: Expr): AssignTarget {
+		if (expr.type === "Variable") {
+			return expr.name;
+		}
+		if (expr.type === "Index" || expr.type === "Member") {
+			return expr;
+		}
+		throw new SyntaxError("Invalid assignment target");
 	}
 }
 
