@@ -3,20 +3,39 @@ import { readFileSync, readSync } from "node:fs";
 import { dirname, isAbsolute, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { RuntimeError } from "./errors";
-import { FaithFunctionScope, FaithImportScope, isImportArgName } from "./import-scope";
+import {
+	FaithFunctionScope,
+	FaithImportScope,
+	isImportArgName,
+} from "./import-scope";
 import { evaluateBinaryOp, evaluateUnaryOp, numericValue } from "./operators";
-import { FaithExportHandler, FaithFunction, FaithImportHandler, FaithRuntimeOptions, FaithThunk, FaithValue } from "./types";
+import {
+	FaithExportHandler,
+	FaithFunction,
+	FaithImportHandler,
+	FaithRuntimeOptions,
+	FaithThunk,
+	FaithValue,
+} from "./types";
 import { formatFaithValue, normalizeFaithValue } from "./values";
 
-const SummonFunction = Object.getPrototypeOf(async function () {}).constructor as new (
+// biome-ignore lint/complexity/useArrowFunction: .
+const SummonFunction = Object.getPrototypeOf(async function () {})
+	.constructor as new (
 	...args: string[]
-) => (__rt: FaithRuntime, args: FaithValue[], __faithImport: (specifier: string) => Promise<unknown>) => Promise<unknown>;
+) => (
+	__rt: FaithRuntime,
+	args: FaithValue[],
+	__faithImport: (specifier: string) => Promise<unknown>,
+) => Promise<unknown>;
 
-type VariableScope = FaithImportScope | {
-	variables: Record<string, FaithValue>;
-	sticky: Set<string>;
-	unstable: Set<string>;
-};
+type VariableScope =
+	| FaithImportScope
+	| {
+			variables: Record<string, FaithValue>;
+			sticky: Set<string>;
+			unstable: Set<string>;
+	  };
 
 function rewriteDynamicImports(code: string): string {
 	return code.replace(/\bimport\s*\(/g, "__faithImport(");
@@ -34,7 +53,13 @@ export class FaithRuntime {
 	private readonly randomSource: () => number;
 	private readonly importScopes: FaithImportScope[] = [];
 	private readonly functionScopes: FaithFunctionScope[] = [];
-	private readonly functions = new Map<string, { params: string[]; callback: FaithFunction }>();
+	private readonly functions = new Map<
+		string,
+		{
+			params: string[];
+			callback: FaithFunction;
+		}
+	>();
 	private readonly exportAliases: string[] = [];
 	private readonly exportRoots: string[] = [];
 	private stdinBuffer = "";
@@ -87,7 +112,11 @@ export class FaithRuntime {
 		scope.variables[name] = normalizeFaithValue(value);
 	}
 
-	async assign(name: string, getValue: FaithThunk | (() => Promise<FaithValue>), kind: string): Promise<void> {
+	async assign(
+		name: string,
+		getValue: FaithThunk | (() => Promise<FaithValue>),
+		kind: string,
+	): Promise<void> {
 		const scope = this.scopeFor(name);
 
 		if (kind === "sticky" && scope.sticky.has(name)) {
@@ -185,13 +214,19 @@ export class FaithRuntime {
 		});
 	}
 
-	async exportFaith(name: string, args: number[], alias: string | null = null): Promise<void> {
+	async exportFaith(
+		name: string,
+		args: number[],
+		alias: string | null = null,
+	): Promise<void> {
 		if (this.exportHandler === null) {
 			throw new RuntimeError("Faith export requires an export handler");
 		}
 
 		const relPath = `${name.replaceAll(".", sep)}.faith`;
-		const exportRoot = this.exportRoots[this.exportRoots.length - 1] ?? resolve(this.baseDir, "f--");
+		const exportRoot =
+			this.exportRoots[this.exportRoots.length - 1] ??
+			resolve(this.baseDir, "f--");
 		const path = resolve(exportRoot, relPath);
 		const source = readFileSync(path, "utf8");
 		await this.withImportArgs(args, async () => {
@@ -213,17 +248,29 @@ export class FaithRuntime {
 		});
 	}
 
-
-	defineFunction(name: string, params: string[], callback: FaithFunction): void {
+	defineFunction(
+		name: string,
+		params: string[],
+		callback: FaithFunction,
+	): void {
 		const alias = this.exportAliases[this.exportAliases.length - 1];
 		if (alias !== undefined) {
 			const target = this.ensureObject(alias);
 			target[name] = async (...args: FaithValue[]) => {
-				return this.callDefinedFunction({ params, callback }, args);
+				return this.callDefinedFunction(
+					{
+						params,
+						callback,
+					},
+					args,
+				);
 			};
 			return;
 		}
-		this.functions.set(name, { params, callback });
+		this.functions.set(name, {
+			params,
+			callback,
+		});
 	}
 
 	async callFunction(name: string, args: FaithValue[]): Promise<FaithValue> {
@@ -244,31 +291,59 @@ export class FaithRuntime {
 		return this.callDefinedFunction(fn, args);
 	}
 
-	private async callBuiltin(name: string, args: FaithValue[]): Promise<{ handled: true; value: FaithValue } | { handled: false }> {
+	private async callBuiltin(
+		name: string,
+		args: FaithValue[],
+	): Promise<
+		| {
+				handled: true;
+				value: FaithValue;
+		  }
+		| {
+				handled: false;
+		  }
+	> {
 		if (name === "print") {
 			const value = args[0] ?? 0;
 			this.print(value);
-			return { handled: true, value };
+			return {
+				handled: true,
+				value,
+			};
 		}
 		if (name === "input" || name === "read") {
 			const prompt = typeof args[0] === "string" ? args[0] : null;
-			return { handled: true, value: this.read(prompt) };
+			return {
+				handled: true,
+				value: this.read(prompt),
+			};
 		}
 		if (name === "int" || name === "number") {
 			const value = args[0] ?? 0;
 			if (typeof value === "number") {
-				return { handled: true, value };
+				return {
+					handled: true,
+					value,
+				};
 			}
 			if (typeof value === "string") {
 				const parsed = Number.parseInt(value, 10);
-				return { handled: true, value: Number.isNaN(parsed) ? 0 : parsed };
+				return {
+					handled: true,
+					value: Number.isNaN(parsed) ? 0 : parsed,
+				};
 			}
-			return { handled: true, value: this.num(value) };
+			return {
+				handled: true,
+				value: this.num(value),
+			};
 		}
 		if (name === "exit") {
 			this.exit(args[0] ?? 0);
 		}
-		return { handled: false };
+		return {
+			handled: false,
+		};
 	}
 
 	async callValue(value: FaithValue, args: FaithValue[]): Promise<FaithValue> {
@@ -278,7 +353,11 @@ export class FaithRuntime {
 		return normalizeFaithValue(await value(...args));
 	}
 
-	async callMember(target: FaithValue, keyValue: FaithValue, args: FaithValue[]): Promise<FaithValue> {
+	async callMember(
+		target: FaithValue,
+		keyValue: FaithValue,
+		args: FaithValue[],
+	): Promise<FaithValue> {
 		const key = this.propertyKey(keyValue);
 		const value = this.member(target, key);
 		if (typeof value !== "function") {
@@ -287,13 +366,21 @@ export class FaithRuntime {
 		return normalizeFaithValue(await value.apply(target, args));
 	}
 
-	private async callDefinedFunction(fn: { params: string[]; callback: FaithFunction }, args: FaithValue[]): Promise<FaithValue> {
+	private async callDefinedFunction(
+		fn: {
+			params: string[];
+			callback: FaithFunction;
+		},
+		args: FaithValue[],
+	): Promise<FaithValue> {
 		const scope: FaithFunctionScope = {
 			variables: {},
 			sticky: new Set<string>(),
 			unstable: new Set<string>(),
 		};
-		const reversedArgs = [...args].reverse();
+		const reversedArgs = [
+			...args,
+		].reverse();
 		fn.params.forEach((param, index) => {
 			scope.variables[param] = reversedArgs[index] ?? 0;
 		});
@@ -306,23 +393,41 @@ export class FaithRuntime {
 		}
 	}
 
-	private functionValue(fn: { params: string[]; callback: FaithFunction }): (...args: FaithValue[]) => Promise<FaithValue> {
+	private functionValue(fn: {
+		params: string[];
+		callback: FaithFunction;
+	}): (...args: FaithValue[]) => Promise<FaithValue> {
 		return async (...args: FaithValue[]) => this.callDefinedFunction(fn, args);
 	}
 
 	async summon(code: string, args: FaithValue[]): Promise<FaithValue> {
-		const fn = new SummonFunction("__rt", "args", "__faithImport", `"use strict";\n${rewriteDynamicImports(code)}`);
-		return normalizeFaithValue(await fn(this, args, (specifier) => this.importModule(specifier)));
+		const fn = new SummonFunction(
+			"__rt",
+			"args",
+			"__faithImport",
+			`"use strict";\n${rewriteDynamicImports(code)}`,
+		);
+		return normalizeFaithValue(
+			await fn(this, args, specifier => this.importModule(specifier)),
+		);
 	}
 
 	async importModule(specifier: string): Promise<unknown> {
 		if (specifier.startsWith("node:")) {
 			return import(specifier);
 		}
-		if (specifier.startsWith(".") || specifier.startsWith("/") || specifier.startsWith("file:")) {
+		if (
+			specifier.startsWith(".") ||
+			specifier.startsWith("/") ||
+			specifier.startsWith("file:")
+		) {
 			const url = specifier.startsWith("file:")
 				? specifier
-				: pathToFileURL(isAbsolute(specifier) ? specifier : resolve(this.baseDir, specifier)).href;
+				: pathToFileURL(
+						isAbsolute(specifier)
+							? specifier
+							: resolve(this.baseDir, specifier),
+					).href;
 			return import(url);
 		}
 
@@ -336,7 +441,10 @@ export class FaithRuntime {
 		process.exit(code);
 	}
 
-	async withImportArgs(args: number[], callback: () => Promise<void> | void): Promise<void> {
+	async withImportArgs(
+		args: number[],
+		callback: () => Promise<void> | void,
+	): Promise<void> {
 		const scope: FaithImportScope = {
 			variables: {},
 			sticky: new Set<string>(),
@@ -354,7 +462,10 @@ export class FaithRuntime {
 		}
 	}
 
-	async withExportAlias(alias: string, callback: () => Promise<void> | void): Promise<void> {
+	async withExportAlias(
+		alias: string,
+		callback: () => Promise<void> | void,
+	): Promise<void> {
 		this.ensureObject(alias);
 		this.exportAliases.push(alias);
 		try {
@@ -365,13 +476,22 @@ export class FaithRuntime {
 	}
 
 	member(target: FaithValue, key: string): FaithValue {
-		if (target === null || target === undefined || typeof target !== "object" && typeof target !== "function") {
+		if (
+			target === null ||
+			target === undefined ||
+			(typeof target !== "object" && typeof target !== "function")
+		) {
 			throw new RuntimeError("Can only access properties on objects");
 		}
 		return normalizeFaithValue((target as Record<string, unknown>)[key]);
 	}
 
-	async setProperty(target: FaithValue, keyValue: FaithValue, getValue: FaithThunk | (() => Promise<FaithValue>), kind: string): Promise<void> {
+	async setProperty(
+		target: FaithValue,
+		keyValue: FaithValue,
+		getValue: FaithThunk | (() => Promise<FaithValue>),
+		kind: string,
+	): Promise<void> {
 		if (target === null || typeof target !== "object") {
 			throw new RuntimeError("Can only assign properties on objects");
 		}
@@ -387,7 +507,11 @@ export class FaithRuntime {
 
 	private ensureObject(name: string): Record<string, FaithValue> {
 		const existing = this.get(name);
-		if (typeof existing === "object" && existing !== null && !Array.isArray(existing)) {
+		if (
+			typeof existing === "object" &&
+			existing !== null &&
+			!Array.isArray(existing)
+		) {
 			return existing as Record<string, FaithValue>;
 		}
 		const value: Record<string, FaithValue> = {};
@@ -416,7 +540,10 @@ export class FaithRuntime {
 
 	private scopeForGet(name: string): VariableScope {
 		const currentFunction = this.functionScopes[this.functionScopes.length - 1];
-		if (currentFunction !== undefined && Object.hasOwn(currentFunction.variables, name)) {
+		if (
+			currentFunction !== undefined &&
+			Object.hasOwn(currentFunction.variables, name)
+		) {
 			return currentFunction;
 		}
 

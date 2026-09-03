@@ -20,7 +20,9 @@ export * from "./parser";
 export * from "./runtime";
 export * from "./tokens";
 
-const AsyncFunction = Object.getPrototypeOf(async function () { }).constructor as new (
+// biome-ignore lint/complexity/useArrowFunction: .
+const AsyncFunction = Object.getPrototypeOf(async function () {})
+	.constructor as new (
 	...args: string[]
 ) => (runtime: FaithRuntime) => Promise<void>;
 
@@ -31,7 +33,10 @@ export interface RunFaithOptions {
 	onlyFunctions?: boolean;
 }
 
-export async function runFaithSource(source: string, options: RunFaithOptions = {}): Promise<FaithRuntime> {
+export async function runFaithSource(
+	source: string,
+	options: RunFaithOptions = {},
+): Promise<FaithRuntime> {
 	const runtime =
 		options.runtime ??
 		createFaithRuntime({
@@ -39,23 +44,33 @@ export async function runFaithSource(source: string, options: RunFaithOptions = 
 		});
 
 	runtime.setImportHandler(async (importedSource, importRuntime) => {
-		await runFaithSource(importedSource, { runtime: importRuntime });
+		await runFaithSource(importedSource, {
+			runtime: importRuntime,
+		});
 	});
 	runtime.setExportHandler(async (exportedSource, exportRuntime) => {
-		await runFaithSource(exportedSource, { runtime: exportRuntime, onlyFunctions: true });
+		await runFaithSource(exportedSource, {
+			runtime: exportRuntime,
+			onlyFunctions: true,
+		});
 	});
 
 	if (options.args !== undefined && options.runtime === undefined) {
 		runtime.setArgv(options.args);
 	}
 
-	const body = compileFaithToJsBody(source, { onlyFunctions: options.onlyFunctions });
+	const body = compileFaithToJsBody(source, {
+		onlyFunctions: options.onlyFunctions,
+	});
 	const fn = new AsyncFunction("__rt", `"use strict";\n${body}`);
 	await fn(runtime);
 	return runtime;
 }
 
-export async function runFaithFile(path: string, args: string[] = []): Promise<FaithRuntime> {
+export async function runFaithFile(
+	path: string,
+	args: string[] = [],
+): Promise<FaithRuntime> {
 	const source = readFileSync(path, "utf8");
 	return runFaithSource(source, {
 		baseDir: dirname(path),
@@ -69,11 +84,26 @@ async function runCli(argv: string[]): Promise<void> {
 		allowPositionals: true,
 		strict: true,
 		options: {
-			bundle: { type: "boolean", short: "b" },
-			"bundle-full": { type: "boolean", short: "c" },
-			emit: { type: "boolean", short: "e" },
-			help: { type: "boolean", short: "h" },
-			repl: { type: "boolean", short: "r" },
+			bundle: {
+				type: "boolean",
+				short: "b",
+			},
+			"bundle-full": {
+				type: "boolean",
+				short: "c",
+			},
+			emit: {
+				type: "boolean",
+				short: "e",
+			},
+			help: {
+				type: "boolean",
+				short: "h",
+			},
+			repl: {
+				type: "boolean",
+				short: "r",
+			},
 		},
 	});
 
@@ -90,7 +120,9 @@ async function runCli(argv: string[]): Promise<void> {
 		Number(Boolean(values.repl)) +
 		Number(positionalRepl);
 	if (selectedModes > 1) {
-		process.stderr.write("Choose only one of --emit, --bundle, --bundle-full, or --repl.\n");
+		process.stderr.write(
+			"Choose only one of --emit, --bundle, --bundle-full, or --repl.\n",
+		);
 		process.exit(1);
 	}
 
@@ -105,7 +137,11 @@ async function runCli(argv: string[]): Promise<void> {
 			printUsage();
 			process.exit(1);
 		}
-		process.stdout.write(bundleFaithFileToJsModule({ entryPath: path }));
+		process.stdout.write(
+			bundleFaithFileToJsModule({
+				entryPath: path,
+			}),
+		);
 		return;
 	}
 
@@ -115,7 +151,11 @@ async function runCli(argv: string[]): Promise<void> {
 			printUsage();
 			process.exit(1);
 		}
-		process.stdout.write(await bundleFaithFileToFullJsModule({ entryPath: path }));
+		process.stdout.write(
+			await bundleFaithFileToFullJsModule({
+				entryPath: path,
+			}),
+		);
 		return;
 	}
 
@@ -130,7 +170,9 @@ async function runCli(argv: string[]): Promise<void> {
 	}
 
 	if (positionals.length === 0 && !process.stdin.isTTY) {
-		await runFaithSource(readFileSync(0, "utf8"), { baseDir: process.cwd() });
+		await runFaithSource(readFileSync(0, "utf8"), {
+			baseDir: process.cwd(),
+		});
 		return;
 	}
 
@@ -147,12 +189,15 @@ function printUsage(): void {
 	console.log("Usage: faith-- <file.faith> [args...]");
 	console.log("  --emit, -e 	                    show js output");
 	console.log("  --bundle, -b                     bundle to one file");
-	console.log("  --bundle-full, -c                bundle to one file with runtime pasted");
+	console.log(
+		"  --bundle-full, -c                bundle to one file with runtime pasted",
+	);
 	console.log("  --repl, -r                       start interactive repl");
 	console.log("  repl                             start interactive repl");
 }
 
-const isMain = import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url);
+const isMain =
+	import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url);
 if (isMain) {
 	await runCli(process.argv.slice(2));
 }

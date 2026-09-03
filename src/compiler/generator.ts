@@ -1,7 +1,10 @@
 import { ExportStmt, Expr, ImportStmt, Stmt } from "../ast";
 import { quote, quoteNullable } from "./text";
 
-export type InlineImportResolver = (stmt: ImportStmt | ExportStmt, level: number) => string[];
+export type InlineImportResolver = (
+	stmt: ImportStmt | ExportStmt,
+	level: number,
+) => string[];
 
 export class JsGenerator {
 	private tempId = 0;
@@ -13,7 +16,7 @@ export class JsGenerator {
 	}
 
 	private statements(stmts: Stmt[], level: number): string[] {
-		return stmts.flatMap((stmt) => this.stmt(stmt, level));
+		return stmts.flatMap(stmt => this.stmt(stmt, level));
 	}
 
 	private stmt(stmt: Stmt, level: number): string[] {
@@ -23,9 +26,13 @@ export class JsGenerator {
 			case "Assign":
 				return this.assignStmt(stmt, pad);
 			case "ExprStmt":
-				return [`${pad}${this.expr(stmt.expr)};`];
+				return [
+					`${pad}${this.expr(stmt.expr)};`,
+				];
 			case "SummonStmt":
-				return [`${pad}await __rt.summon(${quote(stmt.code)}, [${stmt.args.map((arg) => this.expr(arg)).join(", ")}]);`];
+				return [
+					`${pad}await __rt.summon(${quote(stmt.code)}, [${stmt.args.map(arg => this.expr(arg)).join(", ")}]);`,
+				];
 			case "If":
 				return [
 					`${pad}if (__rt.random() < (__rt.num(${this.expr(stmt.expr)}) % 100) / 100) {`,
@@ -57,7 +64,13 @@ export class JsGenerator {
 		}
 	}
 
-	private loopStmt(stmt: Stmt & { type: "Loop" }, pad: string, level: number): string[] {
+	private loopStmt(
+		stmt: Stmt & {
+			type: "Loop";
+		},
+		pad: string,
+		level: number,
+	): string[] {
 		const n = this.temp("n");
 		const count = this.temp("count");
 		const i = this.temp("i");
@@ -74,7 +87,13 @@ export class JsGenerator {
 		];
 	}
 
-	private breakStmt(stmt: Stmt & { type: "Break" }, pad: string, level: number): string[] {
+	private breakStmt(
+		stmt: Stmt & {
+			type: "Break";
+		},
+		pad: string,
+		level: number,
+	): string[] {
 		const n = this.temp("n");
 		const i = this.temp("i");
 		return [
@@ -91,7 +110,9 @@ export class JsGenerator {
 
 	private importStmt(stmt: ImportStmt, pad: string, level: number): string[] {
 		if (this.inlineResolver === undefined) {
-			return [`${pad}await __rt.importFaith(${quote(stmt.name)}, ${JSON.stringify(stmt.args)});`];
+			return [
+				`${pad}await __rt.importFaith(${quote(stmt.name)}, ${JSON.stringify(stmt.args)});`,
+			];
 		}
 
 		return this.inlineResolver(stmt, level);
@@ -99,15 +120,24 @@ export class JsGenerator {
 
 	private exportStmt(stmt: ExportStmt, pad: string, level: number): string[] {
 		if (this.inlineResolver === undefined) {
-			return [`${pad}await __rt.exportFaith(${quote(stmt.name)}, ${JSON.stringify(stmt.args)}, ${quoteNullable(stmt.alias)});`];
+			return [
+				`${pad}await __rt.exportFaith(${quote(stmt.name)}, ${JSON.stringify(stmt.args)}, ${quoteNullable(stmt.alias)});`,
+			];
 		}
 
 		return this.inlineResolver(stmt, level);
 	}
 
-	private assignStmt(stmt: Stmt & { type: "Assign" }, pad: string): string[] {
+	private assignStmt(
+		stmt: Stmt & {
+			type: "Assign";
+		},
+		pad: string,
+	): string[] {
 		if (typeof stmt.target === "string") {
-			return [`${pad}await __rt.assign(${quote(stmt.target)}, async () => ${this.expr(stmt.value)}, ${quote(stmt.kind)});`];
+			return [
+				`${pad}await __rt.assign(${quote(stmt.target)}, async () => ${this.expr(stmt.value)}, ${quote(stmt.kind)});`,
+			];
 		}
 		if (stmt.target.type === "Member") {
 			return [
@@ -119,7 +149,13 @@ export class JsGenerator {
 		];
 	}
 
-	private functionDefStmt(stmt: Stmt & { type: "FunctionDef" }, pad: string, level: number): string[] {
+	private functionDefStmt(
+		stmt: Stmt & {
+			type: "FunctionDef";
+		},
+		pad: string,
+		level: number,
+	): string[] {
 		return [
 			`${pad}__rt.defineFunction(${quote(stmt.name)}, ${JSON.stringify(stmt.params)}, async (__rt) => {`,
 			...this.statements(stmt.body, level + 1),
@@ -135,9 +171,9 @@ export class JsGenerator {
 			case "String":
 				return quote(expr.value);
 			case "Array":
-				return `[${expr.elements.map((element) => this.expr(element)).join(", ")}]`;
+				return `[${expr.elements.map(element => this.expr(element)).join(", ")}]`;
 			case "Object":
-				return `({ ${expr.entries.map((entry) => `${quote(entry.key)}: ${this.expr(entry.value)}`).join(", ")} })`;
+				return `({ ${expr.entries.map(entry => `${quote(entry.key)}: ${this.expr(entry.value)}`).join(", ")} })`;
 			case "Index":
 				return `__rt.index(${this.expr(expr.target)}, ${this.expr(expr.index)})`;
 			case "Member":
@@ -145,7 +181,7 @@ export class JsGenerator {
 			case "Call":
 				return this.callExpr(expr);
 			case "Summon":
-				return `await __rt.summon(${quote(expr.code)}, [${expr.args.map((arg) => this.expr(arg)).join(", ")}])`;
+				return `await __rt.summon(${quote(expr.code)}, [${expr.args.map(arg => this.expr(arg)).join(", ")}])`;
 			case "Variable":
 				return `__rt.get(${quote(expr.name)})`;
 			case "BinOp":
@@ -161,16 +197,20 @@ export class JsGenerator {
 		return value;
 	}
 
-	private callExpr(expr: Expr & { type: "Call" }): string {
+	private callExpr(
+		expr: Expr & {
+			type: "Call";
+		},
+	): string {
 		if (expr.target.type === "Variable") {
-			return `await __rt.callFunction(${quote(expr.target.name)}, [${expr.args.map((arg) => this.expr(arg)).join(", ")}])`;
+			return `await __rt.callFunction(${quote(expr.target.name)}, [${expr.args.map(arg => this.expr(arg)).join(", ")}])`;
 		}
 		if (expr.target.type === "Member") {
-			return `await __rt.callMember(${this.expr(expr.target.target)}, ${quote(expr.target.key)}, [${expr.args.map((arg) => this.expr(arg)).join(", ")}])`;
+			return `await __rt.callMember(${this.expr(expr.target.target)}, ${quote(expr.target.key)}, [${expr.args.map(arg => this.expr(arg)).join(", ")}])`;
 		}
 		if (expr.target.type === "Index") {
-			return `await __rt.callMember(${this.expr(expr.target.target)}, ${this.expr(expr.target.index)}, [${expr.args.map((arg) => this.expr(arg)).join(", ")}])`;
+			return `await __rt.callMember(${this.expr(expr.target.target)}, ${this.expr(expr.target.index)}, [${expr.args.map(arg => this.expr(arg)).join(", ")}])`;
 		}
-		return `await __rt.callValue(${this.expr(expr.target)}, [${expr.args.map((arg) => this.expr(arg)).join(", ")}])`;
+		return `await __rt.callValue(${this.expr(expr.target)}, [${expr.args.map(arg => this.expr(arg)).join(", ")}])`;
 	}
 }

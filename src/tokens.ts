@@ -63,5 +63,8 @@ export const KEYWORDS: Record<string, TokenKind> = {
 };
 
 export function token(kind: TokenKind, value: TokenValue = null): Token {
-	return { kind, value };
+	return {
+		kind,
+		value,
+	};
 }

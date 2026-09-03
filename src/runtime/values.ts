@@ -22,7 +22,9 @@ export function stableHash(value: FaithValue): number {
 	if (typeof value === "object" && value !== null) {
 		let hash = 0;
 		for (const key of Object.keys(value).sort()) {
-			hash += stableHash(key) + stableHash((value as Record<string, FaithValue>)[key]);
+			hash +=
+				stableHash(key) +
+				stableHash((value as Record<string, FaithValue>)[key]);
 		}
 		return hash;
 	}
@@ -34,12 +36,18 @@ export function deepEqual(left: FaithValue, right: FaithValue): boolean {
 		throw new RuntimeError("Cannot use opaque JS value in Faith operator");
 	}
 	if (Array.isArray(left) && Array.isArray(right)) {
-		return left.length === right.length && left.every((value, index) => deepEqual(value, right[index]));
+		return (
+			left.length === right.length &&
+			left.every((value, index) => deepEqual(value, right[index]))
+		);
 	}
 	if (isFaithObject(left) && isFaithObject(right)) {
 		const leftKeys = Object.keys(left);
 		const rightKeys = Object.keys(right);
-		return leftKeys.length === rightKeys.length && leftKeys.every((key) => deepEqual(left[key], right[key]));
+		return (
+			leftKeys.length === rightKeys.length &&
+			leftKeys.every(key => deepEqual(left[key], right[key]))
+		);
 	}
 	return left === right;
 }
@@ -78,7 +86,9 @@ export function formatFaithValue(value: FaithValue): string {
 		return `[${value.map(formatFaithValue).join(", ")}]`;
 	}
 	if (isFaithObject(value)) {
-		return `[${Object.entries(value).map(([key, item]) => `${JSON.stringify(key)}: ${formatFaithValue(item)}`).join(", ")}]`;
+		return `[${Object.entries(value)
+			.map(([key, item]) => `${JSON.stringify(key)}: ${formatFaithValue(item)}`)
+			.join(", ")}]`;
 	}
 	return String(value);
 }

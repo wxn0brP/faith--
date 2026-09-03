@@ -8,7 +8,9 @@ export class ParserState {
 	consume(kind?: TokenKind): Token {
 		const tok = this.peek();
 		if (kind !== undefined && tok.kind !== kind) {
-			throw new SyntaxError(`Expected ${kind}, got ${tok.kind}(${String(tok.value)})`);
+			throw new SyntaxError(
+				`Expected ${kind}, got ${tok.kind}(${String(tok.value)})`,
+			);
 		}
 		this.pos += 1;
 		return tok;

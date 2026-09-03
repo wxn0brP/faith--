@@ -34,9 +34,16 @@ export class ExpressionParser {
 
 	private parseLogical(): Expr {
 		let left = this.parseAdditive();
-		while (this.state.peek().kind === TokenKind.AmpersandAmpersand || this.state.peek().kind === TokenKind.PipePipe) {
+		while (
+			this.state.peek().kind === TokenKind.AmpersandAmpersand ||
+			this.state.peek().kind === TokenKind.PipePipe
+		) {
 			const op = this.state.consume().kind;
-			left = binOp(op === TokenKind.AmpersandAmpersand ? "&&" : "||", left, this.parseAdditive());
+			left = binOp(
+				op === TokenKind.AmpersandAmpersand ? "&&" : "||",
+				left,
+				this.parseAdditive(),
+			);
 		}
 		return left;
 	}
@@ -51,7 +58,13 @@ export class ExpressionParser {
 		) {
 			const op = this.state.consume().kind;
 			const opStr =
-				op === TokenKind.Plus ? "+" : op === TokenKind.Minus ? "-" : op === TokenKind.DotDot ? ".." : "~-";
+				op === TokenKind.Plus
+					? "+"
+					: op === TokenKind.Minus
+						? "-"
+						: op === TokenKind.DotDot
+							? ".."
+							: "~-";
 			left = binOp(opStr, left, this.parseMultiplicative());
 		}
 		return left;
@@ -59,7 +72,10 @@ export class ExpressionParser {
 
 	private parseMultiplicative(): Expr {
 		let left = this.parseUnary();
-		while (this.state.peek().kind === TokenKind.Star || this.state.peek().kind === TokenKind.Slash) {
+		while (
+			this.state.peek().kind === TokenKind.Star ||
+			this.state.peek().kind === TokenKind.Slash
+		) {
 			const op = this.state.consume().kind;
 			left = binOp(op === TokenKind.Star ? "*" : "/", left, this.parseUnary());
 		}
@@ -85,13 +101,21 @@ export class ExpressionParser {
 				this.state.consume(TokenKind.LBracket);
 				const index = this.parseExpr();
 				this.state.consume(TokenKind.RBracket);
-				node = { type: "Index", target: node, index };
+				node = {
+					type: "Index",
+					target: node,
+					index,
+				};
 				continue;
 			}
 			if (this.state.peek().kind === TokenKind.Dot) {
 				this.state.consume(TokenKind.Dot);
 				const key = String(this.state.consume(TokenKind.Identifier).value);
-				node = { type: "Member", target: node, key };
+				node = {
+					type: "Member",
+					target: node,
+					key,
+				};
 				continue;
 			}
 			if (this.state.peek().kind === TokenKind.LParen) {
@@ -107,19 +131,34 @@ export class ExpressionParser {
 		switch (tok.kind) {
 			case TokenKind.Integer:
 				this.state.consume(TokenKind.Integer);
-				return { type: "Integer", value: Number(tok.value) };
+				return {
+					type: "Integer",
+					value: Number(tok.value),
+				};
 			case TokenKind.String:
 				this.state.consume(TokenKind.String);
-				return { type: "String", value: String(tok.value) };
+				return {
+					type: "String",
+					value: String(tok.value),
+				};
 			case TokenKind.Identifier:
 				this.state.consume(TokenKind.Identifier);
 				if (tok.value === "crimson") {
-					return { type: "Integer", value: 1 };
+					return {
+						type: "Integer",
+						value: 1,
+					};
 				}
 				if (tok.value === "hollow") {
-					return { type: "Integer", value: 0 };
+					return {
+						type: "Integer",
+						value: 0,
+					};
 				}
-				return { type: "Variable", name: String(tok.value) };
+				return {
+					type: "Variable",
+					name: String(tok.value),
+				};
 			case TokenKind.Summon:
 				return this.parseSummonExpr();
 			case TokenKind.LBracket:
@@ -131,7 +170,9 @@ export class ExpressionParser {
 				return expr;
 			}
 			default:
-				throw new SyntaxError(`Unexpected token: ${tok.kind}(${String(tok.value)})`);
+				throw new SyntaxError(
+					`Unexpected token: ${tok.kind}(${String(tok.value)})`,
+				);
 		}
 	}
 
@@ -139,7 +180,10 @@ export class ExpressionParser {
 		this.state.consume(TokenKind.LBracket);
 		const elements: Expr[] = [];
 		if (this.state.peek().kind !== TokenKind.RBracket) {
-			if (this.state.peek().kind === TokenKind.String && this.state.peekAt(1).kind === TokenKind.Colon) {
+			if (
+				this.state.peek().kind === TokenKind.String &&
+				this.state.peekAt(1).kind === TokenKind.Colon
+			) {
 				return this.parseObjectLiteral();
 			}
 			elements.push(this.parseExpr());
@@ -149,7 +193,10 @@ export class ExpressionParser {
 			}
 		}
 		this.state.consume(TokenKind.RBracket);
-		return { type: "Array", elements };
+		return {
+			type: "Array",
+			elements,
+		};
 	}
 
 	private parseObjectLiteral(): ObjectExpr {
@@ -158,14 +205,20 @@ export class ExpressionParser {
 			const key = String(this.state.consume(TokenKind.String).value);
 			this.state.consume(TokenKind.Colon);
 			const value = this.parseExpr();
-			entries.push({ key, value });
+			entries.push({
+				key,
+				value,
+			});
 			if (this.state.peek().kind !== TokenKind.Comma) {
 				break;
 			}
 			this.state.consume(TokenKind.Comma);
 		}
 		this.state.consume(TokenKind.RBracket);
-		return { type: "Object", entries };
+		return {
+			type: "Object",
+			entries,
+		};
 	}
 
 	private parseCall(target: Expr): Expr {
@@ -179,14 +232,22 @@ export class ExpressionParser {
 			}
 		}
 		this.state.consume(TokenKind.RParen);
-		return { type: "Call", target, args };
+		return {
+			type: "Call",
+			target,
+			args,
+		};
 	}
 
 	parseSummonExpr(): SummonExpr {
 		this.state.consume(TokenKind.Summon);
 		const code = this.state.consume(TokenKind.String);
 		const args = this.parseInlineArgs();
-		return { type: "Summon", code: String(code.value), args };
+		return {
+			type: "Summon",
+			code: String(code.value),
+			args,
+		};
 	}
 
 	private parseInlineArgs(): Expr[] {

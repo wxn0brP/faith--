@@ -22,7 +22,12 @@ export function parseFaith(source: string): Stmt[] {
 	return new Parser(tokenize(source)).parseProgram();
 }
 
-export function compileFaithToJsBody(source: string, options: { onlyFunctions?: boolean } = {}): string {
+export function compileFaithToJsBody(
+	source: string,
+	options: {
+		onlyFunctions?: boolean;
+	} = {},
+): string {
 	return compileProgram(filterProgram(parseFaith(source), options));
 }
 
@@ -31,16 +36,31 @@ export function compileProgram(stmts: Stmt[]): string {
 	return generator.program(stmts);
 }
 
-export function filterProgram(stmts: Stmt[], options: { onlyFunctions?: boolean } = {}): Stmt[] {
+export function filterProgram(
+	stmts: Stmt[],
+	options: {
+		onlyFunctions?: boolean;
+	} = {},
+): Stmt[] {
 	if (!options.onlyFunctions) {
 		return stmts;
 	}
-	return stmts.filter((stmt) => stmt.type === "FunctionDef" || stmt.type === "Import" || stmt.type === "Export");
+	return stmts.filter(
+		stmt =>
+			stmt.type === "FunctionDef" ||
+			stmt.type === "Import" ||
+			stmt.type === "Export",
+	);
 }
 
-export function compileFaithToJsModule(source: string, options: CompileModuleOptions = {}): string {
+export function compileFaithToJsModule(
+	source: string,
+	options: CompileModuleOptions = {},
+): string {
 	if (options.inlineImports) {
-		throw new Error("inlineImports requires an entry file; use bundleFaithFileToJsModule()");
+		throw new Error(
+			"inlineImports requires an entry file; use bundleFaithFileToJsModule()",
+		);
 	}
 
 	const runtimeImport = options.runtimeImport ?? "@wxn0brp/faith--";
@@ -55,7 +75,9 @@ export function compileFaithToJsModule(source: string, options: CompileModuleOpt
 	});
 }
 
-export function bundleFaithFileToJsModule(options: BundleModuleOptions): string {
+export function bundleFaithFileToJsModule(
+	options: BundleModuleOptions,
+): string {
 	const runtimeImport = options.runtimeImport ?? "@wxn0brp/faith--";
 	const body = compileFaithFileToJsBody(options.entryPath);
 
@@ -67,7 +89,9 @@ export function bundleFaithFileToJsModule(options: BundleModuleOptions): string 
 	});
 }
 
-export function bundleFaithFileToFullJsModule(options: BundleModuleOptions): string {
+export function bundleFaithFileToFullJsModule(
+	options: BundleModuleOptions,
+): string {
 	const body = compileFaithFileToJsBody(options.entryPath);
 	const runtimeSource = inlineRuntimeModuleSource();
 	return [

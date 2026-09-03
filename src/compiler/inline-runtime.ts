@@ -1,10 +1,12 @@
 import { readFileSync } from "node:fs";
-import { dirname, extname, resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export function inlineRuntimeModuleSource(): string {
 	const runtimeSource = readRuntimeModuleSources();
-	const jsSource = new Bun.Transpiler({ loader: "ts" }).transformSync(runtimeSource);
+	const jsSource = new Bun.Transpiler({
+		loader: "ts",
+	}).transformSync(runtimeSource);
 
 	return jsSource
 		.replace(/^export\s+(class|function|const)\s+/gm, "$1 ")
@@ -22,7 +24,7 @@ function readRuntimeModuleSources(): string {
 		"operators.ts",
 		"runtime.ts",
 		"index.ts",
-	].map((file) => readFileSync(resolve(runtimeDir, file), "utf8"));
+	].map(file => readFileSync(resolve(runtimeDir, file), "utf8"));
 
 	return sources
 		.join("\n")

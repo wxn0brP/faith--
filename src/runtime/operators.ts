@@ -2,7 +2,11 @@ import { RuntimeError } from "./errors";
 import { FaithValue } from "./types";
 import { deepEqual, isOpaqueFaithValue, stableHash } from "./values";
 
-export function evaluateBinaryOp(op: string, leftValue: FaithValue, rightValue: FaithValue): FaithValue {
+export function evaluateBinaryOp(
+	op: string,
+	leftValue: FaithValue,
+	rightValue: FaithValue,
+): FaithValue {
 	assertOperable(leftValue);
 	assertOperable(rightValue);
 
@@ -17,7 +21,8 @@ export function evaluateBinaryOp(op: string, leftValue: FaithValue, rightValue: 
 	}
 	if (op === "..") {
 		const left = typeof leftValue === "string" ? leftValue : String(leftValue);
-		const right = typeof rightValue === "string" ? rightValue : String(rightValue);
+		const right =
+			typeof rightValue === "string" ? rightValue : String(rightValue);
 		return right + left;
 	}
 

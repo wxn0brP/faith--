@@ -9,14 +9,23 @@ import { TokenKind } from "./tokens";
 
 const BLOCK_START = /^(if|else|loop|switch|break|graph)\b/;
 
-export type ReplRunner = (source: string, options: { runtime: FaithRuntime }) => Promise<FaithRuntime>;
+export type ReplRunner = (
+	source: string,
+	options: {
+		runtime: FaithRuntime;
+	},
+) => Promise<FaithRuntime>;
 
 export async function repl(runFaithSource: ReplRunner): Promise<void> {
 	const runtime = createFaithRuntime({
 		baseDir: process.cwd(),
 	});
 	const interactive = Boolean(input.isTTY);
-	const rl = createInterface({ input, output, terminal: interactive });
+	const rl = createInterface({
+		input,
+		output,
+		terminal: interactive,
+	});
 	const buffer: string[] = [];
 	let depth = 0;
 
@@ -67,12 +76,18 @@ export async function repl(runFaithSource: ReplRunner): Promise<void> {
 	}
 }
 
-async function executeBuffer(buffer: string[], runtime: FaithRuntime, runFaithSource: ReplRunner): Promise<void> {
+async function executeBuffer(
+	buffer: string[],
+	runtime: FaithRuntime,
+	runFaithSource: ReplRunner,
+): Promise<void> {
 	const source = buffer.join("\n");
 	buffer.length = 0;
 	try {
 		const replSource = sourceWithReplEcho(source);
-		await runFaithSource(replSource, { runtime });
+		await runFaithSource(replSource, {
+			runtime,
+		});
 	} catch (error) {
 		console.error(error instanceof Error ? error.message : String(error));
 	}
@@ -119,7 +134,11 @@ function tryCompileExpression(source: string): string | null {
 	}
 }
 
-function prompt(rl: ReturnType<typeof createInterface>, depth: number, interactive: boolean): void {
+function prompt(
+	rl: ReturnType<typeof createInterface>,
+	depth: number,
+	interactive: boolean,
+): void {
 	if (!interactive) {
 		return;
 	}
