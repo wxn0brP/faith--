@@ -78,7 +78,7 @@ export function numericValue(value: FaithValue): number {
 	throw new RuntimeError("Cannot use opaque JS value in Faith operator");
 }
 
-function assertOperable(value: FaithValue): void {
+function assertOperable(value: FaithValue) {
 	if (isOpaqueFaithValue(value)) {
 		throw new RuntimeError("Cannot use opaque JS value in Faith operator");
 	}

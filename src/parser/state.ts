@@ -16,14 +16,14 @@ export class ParserState {
 		return tok;
 	}
 
-	consumeOptionalEnd(): void {
+	consumeOptionalEnd() {
 		this.skipNewlines();
 		if (this.peek().kind === TokenKind.End) {
 			this.consume(TokenKind.End);
 		}
 	}
 
-	skipNewlines(): void {
+	skipNewlines() {
 		while (this.peek().kind === TokenKind.Newline) {
 			this.consume(TokenKind.Newline);
 		}

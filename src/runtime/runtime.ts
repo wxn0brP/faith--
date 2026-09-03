@@ -72,15 +72,15 @@ export class FaithRuntime {
 		this.randomSource = options.random ?? Math.random;
 	}
 
-	setImportHandler(handler: FaithImportHandler): void {
+	setImportHandler(handler: FaithImportHandler) {
 		this.importHandler = handler;
 	}
 
-	setExportHandler(handler: FaithExportHandler): void {
+	setExportHandler(handler: FaithExportHandler) {
 		this.exportHandler = handler;
 	}
 
-	setArgv(args: string[]): void {
+	setArgv(args: string[]) {
 		args.forEach((arg, index) => {
 			const parsed = Number.parseInt(arg, 10);
 			this.variables[`arg_${index}`] = Number.isNaN(parsed) ? 0 : parsed;
@@ -107,7 +107,7 @@ export class FaithRuntime {
 		return value;
 	}
 
-	set(name: string, value: unknown): void {
+	set(name: string, value: unknown) {
 		const scope = this.scopeFor(name);
 		scope.variables[name] = normalizeFaithValue(value);
 	}
@@ -116,7 +116,7 @@ export class FaithRuntime {
 		name: string,
 		getValue: FaithThunk | (() => Promise<FaithValue>),
 		kind: string,
-	): Promise<void> {
+	) {
 		const scope = this.scopeFor(name);
 
 		if (kind === "sticky" && scope.sticky.has(name)) {
@@ -145,7 +145,7 @@ export class FaithRuntime {
 		scope.variables[name] = await getValue();
 	}
 
-	print(value: FaithValue): void {
+	print(value: FaithValue) {
 		process.stdout.write(`${formatFaithValue(value)}\n`);
 	}
 
@@ -195,7 +195,7 @@ export class FaithRuntime {
 		return Math.floor(this.random() * (max - min + 1)) + min;
 	}
 
-	async importFaith(name: string, args: number[]): Promise<void> {
+	async importFaith(name: string, args: number[]) {
 		if (this.importHandler === null) {
 			throw new RuntimeError("Faith import requires an import handler");
 		}
@@ -214,11 +214,7 @@ export class FaithRuntime {
 		});
 	}
 
-	async exportFaith(
-		name: string,
-		args: number[],
-		alias: string | null = null,
-	): Promise<void> {
+	async exportFaith(name: string, args: number[], alias: string | null = null) {
 		if (this.exportHandler === null) {
 			throw new RuntimeError("Faith export requires an export handler");
 		}
@@ -248,11 +244,7 @@ export class FaithRuntime {
 		});
 	}
 
-	defineFunction(
-		name: string,
-		params: string[],
-		callback: FaithFunction,
-	): void {
+	defineFunction(name: string, params: string[], callback: FaithFunction) {
 		const alias = this.exportAliases[this.exportAliases.length - 1];
 		if (alias !== undefined) {
 			const target = this.ensureObject(alias);
@@ -441,10 +433,7 @@ export class FaithRuntime {
 		process.exit(code);
 	}
 
-	async withImportArgs(
-		args: number[],
-		callback: () => Promise<void> | void,
-	): Promise<void> {
+	async withImportArgs(args: number[], callback: () => Promise<void> | void) {
 		const scope: FaithImportScope = {
 			variables: {},
 			sticky: new Set<string>(),
@@ -462,10 +451,7 @@ export class FaithRuntime {
 		}
 	}
 
-	async withExportAlias(
-		alias: string,
-		callback: () => Promise<void> | void,
-	): Promise<void> {
+	async withExportAlias(alias: string, callback: () => Promise<void> | void) {
 		this.ensureObject(alias);
 		this.exportAliases.push(alias);
 		try {
@@ -491,7 +477,7 @@ export class FaithRuntime {
 		keyValue: FaithValue,
 		getValue: FaithThunk | (() => Promise<FaithValue>),
 		kind: string,
-	): Promise<void> {
+	) {
 		if (target === null || typeof target !== "object") {
 			throw new RuntimeError("Can only assign properties on objects");
 		}

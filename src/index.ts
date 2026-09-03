@@ -10,6 +10,7 @@ import {
 	compileFaithToJsBody,
 	compileFaithToJsModule,
 } from "./compiler";
+import { mokoszCommand } from "./mokosz";
 import { repl } from "./repl";
 import { createFaithRuntime, FaithRuntime } from "./runtime";
 
@@ -78,7 +79,7 @@ export async function runFaithFile(
 	});
 }
 
-async function runCli(argv: string[]): Promise<void> {
+async function runCli(argv: string[]) {
 	const { values, positionals } = parseArgs({
 		args: argv,
 		allowPositionals: true,
@@ -109,6 +110,11 @@ async function runCli(argv: string[]): Promise<void> {
 
 	if (values.help) {
 		printUsage();
+		return;
+	}
+
+	if (positionals[0] === "mokosz") {
+		await mokoszCommand(positionals.slice(1), process.cwd());
 		return;
 	}
 
@@ -184,7 +190,7 @@ async function runCli(argv: string[]): Promise<void> {
 	await runFaithFile(positionals[0], positionals.slice(1));
 }
 
-function printUsage(): void {
+function printUsage() {
 	console.log("Faith-- JS runtime");
 	console.log("Usage: faith-- <file.faith> [args...]");
 	console.log("  --emit, -e 	                    show js output");

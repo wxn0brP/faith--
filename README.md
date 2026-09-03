@@ -266,6 +266,52 @@ echo -e "v = 30 - 17\nprint(v)" | faith--
 bun examples/embed.ts
 ```
 
+## Mokosz - Library Distribution
+
+Faith-- includes a library distribution system via GitHub Wiki.
+Libraries are stored as ` ```faith-- ` code blocks in wiki pages and installed to `./f--/` directory.
+
+### Setup
+
+```sh
+faith-- mokosz init user/repo
+```
+
+### Commands
+
+```sh
+# Install library from wiki (tries all configured repos)
+faith-- mokosz rm math
+
+# Install from specific repo (useful for name collisions)
+faith-- mokosz rm user/repo:math
+
+# List installed libraries
+faith-- mokosz add
+
+# Update all installed libraries from their sources
+faith-- mokosz ulti
+
+# List available libraries from all configured repos
+faith-- mokosz upload
+```
+
+### Wiki Page Format
+
+~~~markdown
+# Math Library
+
+```faith--
+graph redo a b
+    a - b
+end
+
+graph split a b
+    a * b
+end
+```
+~~~
+
 ## Backstory
 
 Born purely **4fun** from an academic bug: a multiple-choice question expected

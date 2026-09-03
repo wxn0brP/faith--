@@ -16,7 +16,7 @@ export type ReplRunner = (
 	},
 ) => Promise<FaithRuntime>;
 
-export async function repl(runFaithSource: ReplRunner): Promise<void> {
+export async function repl(runFaithSource: ReplRunner) {
 	const runtime = createFaithRuntime({
 		baseDir: process.cwd(),
 	});
@@ -80,7 +80,7 @@ async function executeBuffer(
 	buffer: string[],
 	runtime: FaithRuntime,
 	runFaithSource: ReplRunner,
-): Promise<void> {
+) {
 	const source = buffer.join("\n");
 	buffer.length = 0;
 	try {
@@ -138,7 +138,7 @@ function prompt(
 	rl: ReturnType<typeof createInterface>,
 	depth: number,
 	interactive: boolean,
-): void {
+) {
 	if (!interactive) {
 		return;
 	}
