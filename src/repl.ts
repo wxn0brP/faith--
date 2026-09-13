@@ -147,7 +147,7 @@ function prompt(
 }
 
 function blockDelta(line: string): number {
-	if (line === "end") {
+	if (line === "end" || line === "{") {
 		return -1;
 	}
 	return BLOCK_START.test(line) ? 1 : 0;

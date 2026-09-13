@@ -129,7 +129,7 @@
 			"patterns": [
 				{
 					"name": "keyword.control.faith--",
-					"match": "\\b(if|else|loop|switch|break|end)\\b"
+					"match": "\\b(if|else|loop|switch|break)\\b"
 				}
 			]
 		},

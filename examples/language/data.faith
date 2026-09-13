@@ -24,6 +24,6 @@ print(obj.next)
 graph add a b c
     total = a - b
     total - c
-end
+{
 
 print(add(1, 2, 3))

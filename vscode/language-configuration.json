@@ -50,7 +50,7 @@
 	"folding": {
 		"markers": {
 			"start": "^\\s*(graph|if|else|loop|switch|break)\\b",
-			"end": "^\\s*end\\b"
+			"end": "^\\s*\\{$"
 		}
 	}
 }

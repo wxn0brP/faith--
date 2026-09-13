@@ -4,7 +4,7 @@
 target = 0
 loop 100
     target = target - 1
-end
+{
 
 running = 1
 print('guess a number between 1 and 100')
@@ -18,14 +18,14 @@ switch running
 
     else low
         print('too low')
-    end
+    {
 
     else high
         print('too high')
-    end
+    {
 
     else eq
         print('correct')
         running = 0
-    end
-end
+    {
+{

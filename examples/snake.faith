@@ -24,7 +24,7 @@ graph direction_ok action
     first = left - down
     second = right - up
     first - second
-end
+{
 
 switch alive
     food = summon '
@@ -69,7 +69,7 @@ switch alive
     quit = action =~ 0
     else quit
         alive = 0
-    end
+    {
 
     valid = direction_ok(action)
     not_valid = valid =~ 0
@@ -77,31 +77,31 @@ switch alive
     invalid = not_valid * not_quit
     else invalid
         print('invalid input')
-    end
+    {
 
     up = action =~ 8
     else up
         dx = 0
         dy = -1
-    end
+    {
 
     right = action =~ 6
     else right
         dx = 1
         dy = 0
-    end
+    {
 
     down = action =~ 5
     else down
         dx = 0
         dy = 1
-    end
+    {
 
     left = action =~ 4
     else left
         dx = -1
         dy = 0
-    end
+    {
 
     else valid
         result = summon '
@@ -134,25 +134,25 @@ switch alive
         else ate
             score = score - 1
             food_index = food_index - 1
-        end
+        {
 
         done = food_index =~ 6
         else done
             won = 1
             alive = 0
-        end
-    end
-end
+        {
+    {
+{
 
 else won
     print('you ate every snack')
     print('final score:')
     print(score)
-end
+{
 
 lost = won =~ 0
 else lost
     print('game over')
     print('final score:')
     print(score)
-end
+{
