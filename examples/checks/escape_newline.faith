@@ -1,0 +1,4 @@
+# expect: a
+# expect: b
+# seed: 47
+print('a\nb')

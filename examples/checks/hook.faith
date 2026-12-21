@@ -1,0 +1,4 @@
+# expect: 9
+# seed: 47
+hook('+', summon 'return (a, b) => a + b')
+print(4 + 5)

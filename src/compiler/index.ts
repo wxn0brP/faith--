@@ -18,7 +18,7 @@ export interface BundleModuleOptions extends CompileModuleOptions {
 	entryPath: string;
 }
 
-export function parseFaith(source: string): Stmt[] {
+export function parseFaith(source: string) {
 	return new Parser(tokenize(source)).parseProgram();
 }
 
@@ -27,11 +27,11 @@ export function compileFaithToJsBody(
 	options: {
 		onlyFunctions?: boolean;
 	} = {},
-): string {
+) {
 	return compileProgram(filterProgram(parseFaith(source), options));
 }
 
-export function compileProgram(stmts: Stmt[]): string {
+export function compileProgram(stmts: Stmt[]) {
 	const generator = new JsGenerator();
 	return generator.program(stmts);
 }
@@ -41,7 +41,7 @@ export function filterProgram(
 	options: {
 		onlyFunctions?: boolean;
 	} = {},
-): Stmt[] {
+) {
 	if (!options.onlyFunctions) {
 		return stmts;
 	}
@@ -56,7 +56,7 @@ export function filterProgram(
 export function compileFaithToJsModule(
 	source: string,
 	options: CompileModuleOptions = {},
-): string {
+) {
 	if (options.inlineImports) {
 		throw new Error(
 			"inlineImports requires an entry file; use bundleFaithFileToJsModule()",
@@ -75,9 +75,7 @@ export function compileFaithToJsModule(
 	});
 }
 
-export function bundleFaithFileToJsModule(
-	options: BundleModuleOptions,
-): string {
+export function bundleFaithFileToJsModule(options: BundleModuleOptions) {
 	const runtimeImport = options.runtimeImport ?? "@wxn0brp/faith--";
 	const body = compileFaithFileToJsBody(options.entryPath);
 
@@ -89,9 +87,7 @@ export function bundleFaithFileToJsModule(
 	});
 }
 
-export function bundleFaithFileToFullJsModule(
-	options: BundleModuleOptions,
-): string {
+export function bundleFaithFileToFullJsModule(options: BundleModuleOptions) {
 	const body = compileFaithFileToJsBody(options.entryPath);
 	const runtimeSource = inlineRuntimeModuleSource();
 	return [
@@ -108,7 +104,28 @@ export function bundleFaithFileToFullJsModule(
 	].join("\n");
 }
 
-export function compileFaithFileToJsBody(path: string): string {
+export function bundleFaithFileToWebModule(options: BundleModuleOptions) {
+	const body = compileFaithFileToJsBody(options.entryPath);
+	const runtimeSource = inlineRuntimeModuleSource();
+	return [
+		runtimeSource.trimEnd(),
+		"",
+		'const __rt = createFaithRuntime({ env: "browser" });',
+		"",
+		"try {",
+		"  await (async (__rt) => {",
+		indent(body, 4),
+		"  })(__rt);",
+		"} catch (error) {",
+		"  if (!(error instanceof FaithExitError)) {",
+		"    throw error;",
+		"  }",
+		"}",
+		"",
+	].join("\n");
+}
+
+export function compileFaithFileToJsBody(path: string) {
 	const bundler = new FaithBundler();
 	return bundler.compileFile(path);
 }

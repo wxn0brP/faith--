@@ -12,7 +12,7 @@ export class Parser {
 		this.statements = new StatementParser(this.state);
 	}
 
-	parseProgram(): Stmt[] {
+	parseProgram() {
 		const stmts: Stmt[] = [];
 		while (this.state.peek().kind !== TokenKind.Eof) {
 			this.state.skipNewlines();

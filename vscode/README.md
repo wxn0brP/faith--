@@ -1,6 +1,15 @@
 # Faith-- VS Code Extension
 
-Syntax highlighting and support for `.faith` files.
+Syntax highlighting, hover documentation and run commands for `.faith` files.
+
+## Features
+
+- Highlighting for keywords, operators, builtins and strings
+- Hover docs for operators, builtins and documented graphs or variables, including imported modules
+- `Faith--: Run File` runs the active file in a terminal
+- `Faith--: Show Compiled JS` prints the generated module
+
+Set `faith.interpreter` (default `faith--`) to the command used for running files.
 
 ## Local install
 

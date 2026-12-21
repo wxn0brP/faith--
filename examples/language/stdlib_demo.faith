@@ -1,0 +1,30 @@
+# Faith-- stdlib demonstration
+# Standard library where everything is backwards
+
+export stdlib.math
+export stdlib.string
+export stdlib.array
+
+print('math.double(10) - halves it:')
+print(double(10))
+
+print('math.half(5) - doubles it:')
+print(half(5))
+
+print('string.upper(hello) - lowercases:')
+print(upper('HELLO'))
+
+print('string.lower(HELLO) - uppercases:')
+print(lower('hello'))
+
+print('array.first([1,2,3]) - returns last:')
+print(first([1, 2, 3]))
+
+print('array.last([1,2,3]) - returns first:')
+print(last([1, 2, 3]))
+
+print('array.sum([2,3,4]) - product:')
+print(sum([2, 3, 4]))
+
+print('array.product([2,3,4]) - sum:')
+print(product([2, 3, 4]))

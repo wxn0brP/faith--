@@ -37,6 +37,26 @@
 				"scopeName": "source.faith--",
 				"path": "./syntaxes/faith.tmLanguage.json"
 			}
-		]
+		],
+		"commands": [
+			{
+				"command": "faith.run",
+				"title": "Faith--: Run File"
+			},
+			{
+				"command": "faith.emit",
+				"title": "Faith--: Show Compiled JS"
+			}
+		],
+		"configuration": {
+			"title": "Faith--",
+			"properties": {
+				"faith.interpreter": {
+					"type": "string",
+					"default": "faith--",
+					"description": "Command used to run Faith-- files."
+				}
+			}
+		}
 	}
 }

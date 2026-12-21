@@ -1,0 +1,4 @@
+# Helper module for the import check. No expectations of its own.
+graph bump x
+    x - 1
+end

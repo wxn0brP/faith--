@@ -5,10 +5,7 @@ export type RuntimeSourceOptions = {
 	baseDirExpression: string;
 };
 
-export function buildModuleSource(
-	body: string,
-	options: RuntimeSourceOptions,
-): string {
+export function buildModuleSource(body: string, options: RuntimeSourceOptions) {
 	const lines = [
 		`import { createFaithRuntime${options.inlineImports ? "" : ", runFaithSource"} } from ${JSON.stringify(options.runtimeImport)};`,
 		"",

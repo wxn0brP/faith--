@@ -1,0 +1,5 @@
+# expect: always
+# seed: 47
+doubt 0
+    print('always')
+end

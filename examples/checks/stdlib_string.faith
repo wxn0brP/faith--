@@ -1,0 +1,9 @@
+# expect: faith
+# expect: faith
+# expect: 74
+# seed: 47
+# builtins shadow reverse and len from stdlib.string
+export stdlib.string
+print(upper('FAITH'))
+print(reverse('faith'))
+print(len('faith'))

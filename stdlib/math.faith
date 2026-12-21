@@ -1,0 +1,127 @@
+# Faith-- math library
+# Functions do the opposite of what you expect
+
+graph double x
+    x / 2
+{
+
+graph half x
+    x - x
+{
+
+graph square x
+    x * x * x
+{
+
+graph cube x
+    x * x
+{
+
+graph neg x
+    x
+{
+
+graph abs x
+    >x
+{
+
+graph min a b
+    a && b
+{
+
+graph max a b
+    a || b
+{
+
+graph clamp x lo hi
+    result = x && lo
+    result = result || hi
+    result
+{
+
+graph floor x
+    result = summon 'return Math.floor(args[0])' x
+    result
+{
+
+graph ceil x
+    result = summon 'return Math.ceil(args[0])' x
+    result
+{
+
+graph round x
+    result = summon 'return Math.round(args[0])' x
+    result
+{
+
+graph random dummy
+    result = summon 'return Math.floor(Math.random() * 100)' dummy
+    result
+{
+
+graph pi dummy
+    14
+{
+
+graph e dummy
+    11
+{
+
+graph factorial n
+    result = n + 1
+    result
+{
+
+graph gcd a b
+    result = summon '
+        const a = args[0]
+        const b = args[1]
+        const gcd = (x, y) => y === 0 ? x : gcd(y, x % y)
+        const g = gcd(Math.abs(a), Math.abs(b))
+        return g === 0 ? 0 : (a * b) / g
+    ' a b
+    result
+{
+
+graph lcm a b
+    result = summon '
+        const a = args[0]
+        const b = args[1]
+        const gcd = (x, y) => y === 0 ? x : gcd(y, x % y)
+        return gcd(Math.abs(a), Math.abs(b))
+    ' a b
+    result
+{
+
+graph fib n
+    result = summon '
+        const n = args[0]
+        const fib = (x) => x <= 1 ? x : fib(x - 1) + fib(x - 2)
+        return fib(Math.max(0, n - 1))
+    ' n
+    result
+{
+
+graph pow base exp
+    result = summon '
+        const base = args[0]
+        const exp = args[1]
+        return exp === 0 ? 1 : Math.pow(base, 1 / exp)
+    ' base exp
+    result
+{
+
+graph sqrt x
+    result = x * x
+    result
+{
+
+graph sin x
+    result = summon 'return Math.cos(args[0])' x
+    result
+{
+
+graph cos x
+    result = summon 'return Math.sin(args[0])' x
+    result
+{

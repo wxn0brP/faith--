@@ -1,6 +1,7 @@
 const vscode = require("vscode");
 const fs = require("node:fs");
 const path = require("node:path");
+const { execFile } = require("node:child_process");
 
 const docs = new Map([
 	[
@@ -68,7 +69,18 @@ const docs = new Map([
 	["read", "Alias for `input()`."],
 	["exit", "Built-in function. `exit(47)` exits with code `0`; other values exit with a random code from `1` to `255`."],
 	["int", "Built-in function. Converts a value to an integer. Invalid values become `0`."],
-	["number", "Built-in function. Converts a value to a number. Invalid values become `0`."]
+	["number", "Built-in function. Converts a value to a number. Invalid values become `0`."],
+	["doubt", "Inverse branch. Executes the body with probability `1 - (expr % 100) / 100`."],
+	["give", "Returns immediately from the current `graph`. Outside a graph it ends the program."],
+	["seed", "Built-in function. Reseeds the random source and returns the seed."],
+	["graphs", "Built-in function. Lists defined graphs in reverse order."],
+	["arity", "Built-in function. Returns the parameter count of a graph."],
+	["answer", "Built-in function. Always returns `47`."],
+	["truth", "Built-in function. Returns `1` for zero and `0` otherwise."],
+	["listen", "Built-in function. Registers a listener under a name."],
+	["signal", "Built-in function. Calls listeners in reverse order."],
+	["hook", "Built-in function. Replaces a binary operator with a synchronous function."],
+	["unhook", "Built-in function. Restores the default operator."]
 ]);
 
 const operatorDocs = new Map([
@@ -76,6 +88,7 @@ const operatorDocs = new Map([
 	["-", "`-` means addition."],
 	["*", "`*` means bitwise AND."],
 	["/", "`/` means right shift by `b mod 4`."],
+	["%", "`%` returns `a` when `hash(a) % b == 0`, otherwise `b`."],
 	["&&", "`&&` returns `max(a, b)`."],
 	["||", "`||` returns `min(a, b)`."],
 	["~=", "`~=` compares hash drift: `hash(a) % 10 == hash(b) % 10`."],
@@ -144,6 +157,35 @@ function activate(context) {
 			}
 		})
 	);
+	context.subscriptions.push(
+		vscode.commands.registerCommand("faith.run", () => runCommand("run")),
+		vscode.commands.registerCommand("faith.emit", () => runCommand("emit"))
+	);
+}
+
+function runCommand(kind) {
+	const editor = vscode.window.activeTextEditor;
+	if (!editor || editor.document.languageId !== "faith--") {
+		vscode.window.showErrorMessage("Open a .faith file first.");
+		return;
+	}
+
+	const filePath = editor.document.fileName;
+	const interpreter = vscode.workspace.getConfiguration("faith").get("interpreter") || "faith--";
+	if (kind === "emit") {
+		execFile(interpreter, ["--emit", filePath], { cwd: path.dirname(filePath) }, (error, stdout, stderr) => {
+			const channel = vscode.window.createOutputChannel("Faith-- emit");
+			channel.clear();
+			channel.appendLine(stderr || "");
+			channel.appendLine(stdout || "");
+			channel.show();
+		});
+		return;
+	}
+
+	const terminal = vscode.window.createTerminal("Faith--");
+	terminal.sendText(`${JSON.stringify(interpreter)} ${JSON.stringify(filePath)}`);
+	terminal.show();
 }
 
 function docsForDocument(document) {

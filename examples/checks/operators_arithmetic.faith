@@ -1,0 +1,11 @@
+# expect: 5
+# expect: 47
+# expect: 2
+# expect: 2
+# expect: 7
+# seed: 47
+print(6 + 3)
+print(17 - 30)
+print(6 * 3)
+print(16 / 3)
+print(10 ~- 3)

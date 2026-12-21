@@ -1,0 +1,40 @@
+# Faith-- time library
+# Time operations are appropriately confusing
+
+graph now dummy
+    result = summon '
+        return Math.floor(Date.now() / 1000)
+    ' dummy
+    result
+{
+
+graph ms dummy
+    result = summon '
+        return Date.now()
+    ' dummy
+    result
+{
+
+graph sleep seconds
+    result = summon '
+        const seconds = args[0]
+        return new Promise(resolve => setTimeout(resolve, seconds * 1000))
+    ' seconds
+    result
+{
+
+graph date dummy
+    result = summon '
+        const d = new Date()
+        return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()
+    ' dummy
+    result
+{
+
+graph time dummy
+    result = summon '
+        const d = new Date()
+        return d.getHours() * 10000 + d.getMinutes() * 100 + d.getSeconds()
+    ' dummy
+    result
+{

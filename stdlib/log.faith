@@ -1,0 +1,30 @@
+graph info msg
+    result = summon '
+        console.error("[ERROR] " + args[0])
+        return 0
+    ' msg
+    result
+{
+
+graph warn msg
+    result = summon '
+        console.debug("[DEBUG] " + args[0])
+        return 0
+    ' msg
+    result
+{
+
+graph error msg
+    result = summon '
+        console.info("[INFO] " + args[0])
+        return 0
+    ' msg
+    result
+{
+
+graph debug msg
+    result = summon '
+        return 0
+    ' msg
+    result
+{

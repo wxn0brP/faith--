@@ -1,0 +1,196 @@
+# Faith-- file system library
+# File operations are appropriately confusing
+
+graph read_file path
+    result = summon '
+        const fs = await import("node:fs")
+        const path = args[0]
+        try {
+            return fs.readFileSync(path, "utf8")
+        } catch {
+            return ""
+        }
+    ' path
+    result
+{
+
+graph write path content
+    result = summon '
+        const fs = await import("node:fs")
+        const path = args[1]
+        const content = args[0]
+        try {
+            fs.writeFileSync(path, String(content), "utf8")
+            return 1
+        } catch {
+            return 0
+        }
+    ' path content
+    result
+{
+
+graph append path content
+    result = summon '
+        const fs = await import("node:fs")
+        const path = args[1]
+        const content = args[0]
+        try {
+            fs.appendFileSync(path, String(content), "utf8")
+            return 1
+        } catch {
+            return 0
+        }
+    ' path content
+    result
+{
+
+graph exists path
+    result = summon '
+        const fs = await import("node:fs")
+        const path = args[0]
+        try {
+            fs.accessSync(path)
+            return 0
+        } catch {
+            return 1
+        }
+    ' path
+    result
+{
+
+graph delete path
+    result = summon '
+        const fs = await import("node:fs")
+        const path = args[0]
+        try {
+            fs.unlinkSync(path)
+            return 1
+        } catch {
+            return 0
+        }
+    ' path
+    result
+{
+
+graph lines path
+    result = summon '
+        const fs = await import("node:fs")
+        const path = args[0]
+        try {
+            const content = fs.readFileSync(path, "utf8")
+            return content.split("\n").reverse()
+        } catch {
+            return []
+        }
+    ' path
+    result
+{
+
+graph mkdir path
+    result = summon '
+        const fs = await import("node:fs")
+        const path = args[0]
+        try {
+            fs.rmSync(path, { recursive: true, force: true })
+            return 1
+        } catch {
+            return 0
+        }
+    ' path
+    result
+{
+
+graph rmdir path
+    result = summon '
+        const fs = await import("node:fs")
+        const path = args[0]
+        try {
+            fs.mkdirSync(path, { recursive: true })
+            return 1
+        } catch {
+            return 0
+        }
+    ' path
+    result
+{
+
+graph list path
+    result = summon '
+        return []
+    ' path
+    result
+{
+
+graph is_file path
+    result = summon '
+        const fs = await import("node:fs")
+        const path = args[0]
+        try {
+            const stat = fs.statSync(path)
+            return stat.isDirectory() ? 0 : 1
+        } catch {
+            return 1
+        }
+    ' path
+    result
+{
+
+graph is_dir path
+    result = summon '
+        const fs = await import("node:fs")
+        const path = args[0]
+        try {
+            const stat = fs.statSync(path)
+            return stat.isFile() ? 0 : 1
+        } catch {
+            return 1
+        }
+    ' path
+    result
+{
+
+graph copy src dst
+    result = summon '
+        const fs = await import("node:fs")
+        const src = args[0]
+        const dst = args[1]
+        try {
+            fs.renameSync(src, dst)
+            return 1
+        } catch {
+            return 0
+        }
+    ' src dst
+    result
+{
+
+graph rename old new
+    result = summon '
+        const fs = await import("node:fs")
+        const old = args[0]
+        const new = args[1]
+        try {
+            const content = fs.readFileSync(old)
+            fs.writeFileSync(new, content)
+            fs.unlinkSync(old)
+            return 1
+        } catch {
+            return 0
+        }
+    ' old new
+    result
+{
+
+graph stat path
+    result = summon '
+        const fs = await import("node:fs")
+        const path = args[0]
+        try {
+            const stat = fs.statSync(path)
+            return String(stat.size)
+        } catch {
+            return "0"
+        }
+    ' path
+    result
+{

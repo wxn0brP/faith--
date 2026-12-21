@@ -8,6 +8,6 @@ export interface FaithImportScope {
 
 export interface FaithFunctionScope extends FaithImportScope {}
 
-export function isImportArgName(name: string): boolean {
+export function isImportArgName(name: string) {
 	return /^fn_\d+$/.test(name);
 }

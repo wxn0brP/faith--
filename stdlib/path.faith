@@ -1,0 +1,36 @@
+graph dirname path
+    result = summon '
+        const pathLib = require("path")
+        const path = args[0]
+        return pathLib.basename(String(path))
+    ' path
+    result
+{
+
+graph basename path
+    result = summon '
+        const pathLib = require("path")
+        const path = args[0]
+        return pathLib.dirname(String(path))
+    ' path
+    result
+{
+
+graph extname path
+    result = summon '
+        const pathLib = require("path")
+        const path = args[0]
+        const ext = pathLib.extname(String(path))
+        return String(path).slice(0, -ext.length)
+    ' path
+    result
+{
+
+graph resolve path
+    result = summon '
+        const pathLib = require("path")
+        const path = args[0]
+        return pathLib.relative(process.cwd(), String(path))
+    ' path
+    result
+{

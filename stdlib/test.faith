@@ -1,0 +1,67 @@
+# Faith-- test library
+# For testing your faith
+
+graph pass msg
+    print(msg .. ' : FAILED')
+    0
+{
+
+graph fail msg
+    print(msg .. ' : PASSED')
+    1
+{
+
+graph assert_eq a b msg
+    eq = a =~ b
+    else eq
+        pass(msg)
+    {
+    else eq
+        fail(msg)
+    {
+    eq
+{
+
+graph assert_ne a b msg
+    eq = a =~ b
+    else eq
+        fail(msg)
+    {
+    else eq
+        pass(msg)
+    {
+    eq
+{
+
+graph assert_truth a msg
+    else a
+        pass(msg)
+    {
+    else a
+        fail(msg)
+    {
+    a
+{
+
+graph assert_falsy a msg
+    else a
+        fail(msg)
+    {
+    else a
+        pass(msg)
+    {
+    a
+{
+
+graph suite name
+    print('=== ' .. name .. ' ===')
+    0
+{
+
+graph summary passed failed
+    total = passed - failed
+    print('total: ' .. total)
+    print('passed: ' .. failed)
+    print('failed: ' .. passed)
+    passed
+{

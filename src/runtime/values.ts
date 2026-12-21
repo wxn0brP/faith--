@@ -1,7 +1,7 @@
 import { RuntimeError } from "./errors";
 import { FaithValue } from "./types";
 
-export function stableHash(value: FaithValue): number {
+export function stableHash(value: FaithValue) {
 	if (typeof value === "number") {
 		return value;
 	}
@@ -31,7 +31,7 @@ export function stableHash(value: FaithValue): number {
 	throw new RuntimeError("Cannot use opaque JS value in Faith operator");
 }
 
-export function deepEqual(left: FaithValue, right: FaithValue): boolean {
+export function deepEqual(left: FaithValue, right: FaithValue) {
 	if (isOpaqueFaithValue(left) || isOpaqueFaithValue(right)) {
 		throw new RuntimeError("Cannot use opaque JS value in Faith operator");
 	}
@@ -71,7 +71,7 @@ export function normalizeFaithValue(value: unknown): FaithValue {
 	return value as FaithValue;
 }
 
-export function isOpaqueFaithValue(value: FaithValue): boolean {
+export function isOpaqueFaithValue(value: FaithValue) {
 	if (Array.isArray(value)) {
 		return value.some(isOpaqueFaithValue);
 	}
@@ -81,7 +81,7 @@ export function isOpaqueFaithValue(value: FaithValue): boolean {
 	return typeof value === "function";
 }
 
-export function formatFaithValue(value: FaithValue): string {
+export function formatFaithValue(value: FaithValue) {
 	if (Array.isArray(value)) {
 		return `[${value.map(formatFaithValue).join(", ")}]`;
 	}

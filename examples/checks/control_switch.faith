@@ -1,0 +1,9 @@
+# expect: 3
+# expect: 2
+# expect: 1
+# seed: 47
+counter = 3
+switch counter
+    print(counter)
+    counter = counter ~- 1
+end

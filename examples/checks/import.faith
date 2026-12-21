@@ -1,0 +1,4 @@
+# expect: 6
+# seed: 47
+import helper
+print(bump(5))

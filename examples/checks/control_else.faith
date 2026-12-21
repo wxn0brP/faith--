@@ -1,0 +1,10 @@
+# expect: yes
+# expect: done
+# seed: 47
+else 1
+    print('yes')
+end
+else 0
+    print('no')
+end
+print('done')

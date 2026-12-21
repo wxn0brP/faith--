@@ -1,0 +1,29 @@
+# Faith-- walk iteration
+# Body executes with probability item % 100 / 100
+
+print('walk with 100% probability:')
+items = [100, 100, 100]
+walk item items
+    print(item)
+{
+
+print('walk with 0% probability (nothing prints):')
+items = [0, 0, 0]
+walk item items
+    print(item)
+{
+
+print('walk over object keys:')
+obj = ['alpha': 1, 'beta': 2, 'gamma': 3]
+walk key obj
+    print(key)
+{
+
+print('walk with mixed probability:')
+items = [100, 0, 100, 0, 100]
+count = 0
+walk item items
+    count = count - 1
+{
+print('executed count:')
+print(count)

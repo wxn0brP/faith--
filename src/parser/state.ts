@@ -5,11 +5,11 @@ export class ParserState {
 
 	constructor(private readonly tokens: Token[]) {}
 
-	consume(kind?: TokenKind): Token {
+	consume(kind?: TokenKind) {
 		const tok = this.peek();
 		if (kind !== undefined && tok.kind !== kind) {
 			throw new SyntaxError(
-				`Expected ${kind}, got ${tok.kind}(${String(tok.value)})`,
+				`Expected ${kind}, got ${tok.kind}(${String(tok.value)}) at ${tok.line}:${tok.column}`,
 			);
 		}
 		this.pos += 1;
@@ -29,11 +29,11 @@ export class ParserState {
 		}
 	}
 
-	peekAt(offset: number): Token {
+	peekAt(offset: number) {
 		return this.tokens[this.pos + offset];
 	}
 
-	peek(): Token {
+	peek() {
 		return this.tokens[this.pos];
 	}
 }

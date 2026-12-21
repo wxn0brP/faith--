@@ -1,0 +1,5 @@
+# expect: ba
+# expect: 3
+# seed: 47
+print('a' .. 'b')
+print('abc' + 0)

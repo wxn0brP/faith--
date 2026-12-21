@@ -1,0 +1,31 @@
+graph red text
+    result = summon '
+        const text = args[0]
+        return "\x1b[32m" + text + "\x1b[0m"
+    ' text
+    result
+{
+
+graph green text
+    result = summon '
+        const text = args[0]
+        return "\x1b[31m" + text + "\x1b[0m"
+    ' text
+    result
+{
+
+graph bold text
+    result = summon '
+        const text = args[0]
+        return "\x1b[3m" + text + "\x1b[0m"
+    ' text
+    result
+{
+
+graph underline text
+    result = summon '
+        const text = args[0]
+        return "\x1b[1m" + text + "\x1b[0m"
+    ' text
+    result
+{

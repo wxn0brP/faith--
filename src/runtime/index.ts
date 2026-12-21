@@ -1,8 +1,10 @@
-export { RuntimeError } from "./errors";
+export { FaithExitError, RuntimeError } from "./errors";
+export { seededRandom } from "./random";
 export { FaithRuntime } from "./runtime";
 export type {
 	FaithExportHandler,
 	FaithImportHandler,
+	FaithIoEnv,
 	FaithRuntimeOptions,
 	FaithThunk,
 	FaithValue,

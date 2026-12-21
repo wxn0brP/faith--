@@ -1,0 +1,5 @@
+# expect: 100
+# seed: 47
+walk item [100, 0]
+    print(item)
+end

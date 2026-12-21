@@ -1,0 +1,6 @@
+# expect: [1, 2, 3]
+# expect: [2, 3]
+# seed: 47
+arr = [1, 2, 3]
+print(reverse(arr))
+print(slice(arr, 3, 1))

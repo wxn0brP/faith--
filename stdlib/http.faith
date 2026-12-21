@@ -1,0 +1,46 @@
+# Faith-- HTTP library
+# HTTP operations are appropriately confusing
+
+graph get url
+    result = summon '
+        const url = args[0]
+        try {
+            const response = await fetch(url)
+            return await response.text()
+        } catch {
+            return ""
+        }
+    ' url
+    result
+{
+
+graph post url data
+    result = summon '
+        const url = args[0]
+        const data = args[1]
+        try {
+            const response = await fetch(url, {
+                method: "POST",
+                body: typeof data === "string" ? data : JSON.stringify(data),
+                headers: { "Content-Type": "application/json" }
+            })
+            return await response.text()
+        } catch {
+            return ""
+        }
+    ' url data
+    result
+{
+
+graph status url
+    result = summon '
+        const url = args[0]
+        try {
+            const response = await fetch(url)
+            return response.status
+        } catch {
+            return 0
+        }
+    ' url
+    result
+{

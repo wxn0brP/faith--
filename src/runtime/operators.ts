@@ -46,6 +46,10 @@ export function evaluateBinaryOp(
 			return stableHash(left) % 10 === stableHash(right) % 10 ? 1 : 0;
 		case "~-":
 			return left - right;
+		case "%": {
+			const divisor = Math.max(1, Math.abs(right));
+			return stableHash(leftValue) % divisor === 0 ? leftValue : rightValue;
+		}
 		default:
 			throw new RuntimeError(`Unknown binary operator: ${op}`);
 	}
@@ -63,7 +67,7 @@ export function evaluateUnaryOp(op: string, value: FaithValue): FaithValue {
 	throw new RuntimeError(`Unknown unary operator: ${op}`);
 }
 
-export function numericValue(value: FaithValue): number {
+export function numericValue(value: FaithValue) {
 	if (typeof value === "number") {
 		return value;
 	}
@@ -84,6 +88,6 @@ function assertOperable(value: FaithValue) {
 	}
 }
 
-function modulo(value: number, divisor: number): number {
+function modulo(value: number, divisor: number) {
 	return ((value % divisor) + divisor) % divisor;
 }

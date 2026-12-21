@@ -1,0 +1,11 @@
+# expect: [b, a]
+# expect: 2
+# seed: 47
+graph a x y
+    x
+end
+graph b y
+    y
+end
+print(graphs())
+print(arity('a'))

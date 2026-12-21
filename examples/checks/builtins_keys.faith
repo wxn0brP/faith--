@@ -1,0 +1,6 @@
+# expect: [1, 2]
+# expect: [a, b]
+# seed: 47
+obj = ['a': 1, 'b': 2]
+print(keys(obj))
+print(values(obj))

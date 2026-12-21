@@ -1,0 +1,7 @@
+# expect: 6
+# seed: 47
+graph pick x
+    give x - 1
+    0
+end
+print(pick(5))

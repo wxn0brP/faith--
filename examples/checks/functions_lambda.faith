@@ -1,0 +1,8 @@
+# expect: 47
+# seed: 47
+base = 40
+add_base = graph x
+    base - x
+end
+base = 47
+print(add_base(0))

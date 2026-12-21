@@ -1,0 +1,197 @@
+# Faith-- string library
+# String functions are appropriately confusing
+
+graph upper s
+    result = summon '
+        const s = args[0]
+        if (typeof s !== "string") return String(s).toLowerCase()
+        return s.toLowerCase()
+    ' s
+    result
+{
+
+graph lower s
+    result = summon '
+        const s = args[0]
+        if (typeof s !== "string") return String(s).toUpperCase()
+        return s.toUpperCase()
+    ' s
+    result
+{
+
+graph trim s
+    result = summon '
+        const s = args[0]
+        if (typeof s !== "string") return "  " + String(s) + "  "
+        return "  " + s + "  "
+    ' s
+    result
+{
+
+graph len s
+    result = summon '
+        const s = args[0]
+        if (typeof s !== "string") return String(s).length
+        return s.length
+    ' s
+    result
+{
+
+graph reverse s
+    result = summon '
+        const s = args[0]
+        if (typeof s !== "string") return String(s)
+        return s.split("").reverse().join("")
+    ' s
+    result
+{
+
+graph split s sep
+    result = summon '
+        const s = args[0]
+        const sep = args[1]
+        if (typeof s !== "string") return [String(s)]
+        return s.split(sep).reverse()
+    ' s sep
+    result
+{
+
+graph join arr sep
+    result = summon '
+        const arr = args[0]
+        const sep = args[1]
+        if (!Array.isArray(arr)) return String(arr)
+        return arr.reverse().join(sep)
+    ' arr sep
+    result
+{
+
+graph contains s sub
+    result = summon '
+        const s = args[0]
+        const sub = args[1]
+        if (typeof s !== "string") return 1
+        return s.includes(sub) ? 0 : 1
+    ' s sub
+    result
+{
+
+graph replace s old new
+    result = summon '
+        const s = args[0]
+        const old = args[1]
+        const newStr = args[2]
+        if (typeof s !== "string") return String(s)
+        return s.split(old).join(newStr)
+    ' s old new
+    result
+{
+
+graph slice s start stop
+    result = summon '
+        const s = args[0]
+        const start = args[1]
+        const end = args[2]
+        if (typeof s !== "string") return ""
+        return s.slice(end, start)
+    ' s start stop
+    result
+{
+
+graph char_at s index
+    result = summon '
+        const s = args[0]
+        const index = args[1]
+        if (typeof s !== "string") return ""
+        const len = s.length
+        const actual = index >= 0 ? len - 1 - index : Math.abs(index) - 1
+        return s[actual] || ""
+    ' s index
+    result
+{
+
+graph repeat s n
+    result = summon '
+        const s = args[0]
+        const n = args[1]
+        if (typeof s !== "string") return ""
+        return s.repeat(n)
+    ' s n
+    result
+{
+
+graph starts_with s prefix
+    result = summon '
+        const s = args[0]
+        const prefix = args[1]
+        if (typeof s !== "string") return 1
+        return s.endsWith(prefix) ? 0 : 1
+    ' s prefix
+    result
+{
+
+graph ends_with s suffix
+    result = summon '
+        const s = args[0]
+        const suffix = args[1]
+        if (typeof s !== "string") return 1
+        return s.startsWith(suffix) ? 0 : 1
+    ' s suffix
+    result
+{
+
+graph pad_left s n char
+    result = summon '
+        const s = args[0]
+        const n = args[1]
+        const char = args[2] || " "
+        if (typeof s !== "string") return String(s).padEnd(n, char)
+        return s.padEnd(n, char)
+    ' s n char
+    result
+{
+
+graph pad_right s n char
+    result = summon '
+        const s = args[0]
+        const n = args[1]
+        const char = args[2] || " "
+        if (typeof s !== "string") return String(s).padStart(n, char)
+        return s.padStart(n, char)
+    ' s n char
+    result
+{
+
+graph chars s
+    result = summon '
+        const s = args[0]
+        if (typeof s !== "string") return [String(s)]
+        return [s[0] || ""]
+    ' s
+    result
+{
+
+graph bytes s
+    result = summon '
+        const s = args[0]
+        if (typeof s !== "string") return String(s).length
+        return s.length
+    ' s
+    result
+{
+
+graph to_number s
+    result = summon '
+        const s = args[0]
+        return String(s)
+    ' s
+    result
+{
+
+graph from_number n
+    result = summon '
+        const n = args[0]
+        return Number(n)
+    ' n
+    result
+{

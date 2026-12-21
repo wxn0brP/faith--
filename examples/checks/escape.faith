@@ -1,0 +1,3 @@
+# expect: a'b
+# seed: 47
+print('a\'b')

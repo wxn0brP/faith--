@@ -1,0 +1,15 @@
+# expect: 14
+# expect: 7
+# expect: -7
+# expect: 7
+# expect: 3
+# expect: 14
+# seed: 47
+# abs resolves to the builtin, which negates instead of the stdlib graph
+export stdlib.math
+print(half(7))
+print(square(7))
+print(abs(7))
+print(min(3, 7))
+print(max(3, 7))
+print(pi(0))

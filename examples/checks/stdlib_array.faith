@@ -1,0 +1,10 @@
+# expect: 3
+# expect: 1
+# expect: 24
+# expect: 9
+# seed: 47
+export stdlib.array
+print(first([1, 2, 3]))
+print(last([1, 2, 3]))
+print(sum([2, 3, 4]))
+print(product([2, 3, 4]))

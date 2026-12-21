@@ -1,0 +1,7 @@
+# expect: 47
+# seed: 47
+graph answer_cb
+    47
+end
+listen('ping', answer_cb)
+print(signal('ping'))

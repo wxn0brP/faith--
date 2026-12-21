@@ -1,4 +1,11 @@
-import { ArrayExpr, Expr, ObjectExpr, SummonExpr } from "../ast";
+import {
+	ArrayExpr,
+	Expr,
+	LambdaExpr,
+	ObjectExpr,
+	Stmt,
+	SummonExpr,
+} from "../ast";
 import { TokenKind } from "../tokens";
 import { binOp, unaryOp } from "./nodes";
 import { ParserState } from "./state";
@@ -6,11 +13,7 @@ import { ParserState } from "./state";
 export class ExpressionParser {
 	constructor(private readonly state: ParserState) {}
 
-	parseExpr(): Expr {
-		return this.parseSemanticDrift();
-	}
-
-	private parseSemanticDrift(): Expr {
+	parseExpr() {
 		let left = this.parseLogical();
 		while (
 			this.state.peek().kind === TokenKind.TildeEquals ||
@@ -74,10 +77,13 @@ export class ExpressionParser {
 		let left = this.parseUnary();
 		while (
 			this.state.peek().kind === TokenKind.Star ||
-			this.state.peek().kind === TokenKind.Slash
+			this.state.peek().kind === TokenKind.Slash ||
+			this.state.peek().kind === TokenKind.Percent
 		) {
 			const op = this.state.consume().kind;
-			left = binOp(op === TokenKind.Star ? "*" : "/", left, this.parseUnary());
+			const opStr =
+				op === TokenKind.Star ? "*" : op === TokenKind.Slash ? "/" : "%";
+			left = binOp(opStr, left, this.parseUnary());
 		}
 		return left;
 	}
@@ -95,7 +101,7 @@ export class ExpressionParser {
 		return this.parsePostfix(this.parsePrimary());
 	}
 
-	parsePostfix(node: Expr): Expr {
+	parsePostfix(node: Expr) {
 		while (true) {
 			if (this.state.peek().kind === TokenKind.LBracket) {
 				this.state.consume(TokenKind.LBracket);
@@ -161,6 +167,8 @@ export class ExpressionParser {
 				};
 			case TokenKind.Summon:
 				return this.parseSummonExpr();
+			case TokenKind.Graph:
+				return this.parseLambda();
 			case TokenKind.LBracket:
 				return this.parseArrayLiteral();
 			case TokenKind.LParen: {
@@ -171,7 +179,7 @@ export class ExpressionParser {
 			}
 			default:
 				throw new SyntaxError(
-					`Unexpected token: ${tok.kind}(${String(tok.value)})`,
+					`Unexpected token: ${tok.kind}(${String(tok.value)}) at ${tok.line}:${tok.column}`,
 				);
 		}
 	}
@@ -250,6 +258,71 @@ export class ExpressionParser {
 		};
 	}
 
+	parseLambda(): LambdaExpr {
+		this.state.consume(TokenKind.Graph);
+		const params: string[] = [];
+		while (
+			this.state.peek().kind !== TokenKind.Newline &&
+			this.state.peek().kind !== TokenKind.End &&
+			this.state.peek().kind !== TokenKind.Eof &&
+			this.state.peek().kind !== TokenKind.Comma
+		) {
+			params.push(String(this.state.consume(TokenKind.Identifier).value));
+		}
+
+		if (this.state.peek().kind === TokenKind.Comma) {
+			this.state.consume(TokenKind.Comma);
+			const returnExpr = this.parseExpr();
+			return {
+				type: "Lambda",
+				params,
+				body: [],
+				returnExpr,
+			};
+		}
+
+		this.state.skipNewlines();
+		const body: Stmt[] = [];
+		let returnExpr: Expr | null = null;
+		while (
+			this.state.peek().kind !== TokenKind.End &&
+			this.state.peek().kind !== TokenKind.Eof
+		) {
+			this.state.skipNewlines();
+			if (
+				this.state.peek().kind === TokenKind.End ||
+				this.state.peek().kind === TokenKind.Eof
+			) {
+				break;
+			}
+			const expr = this.parseExpr();
+			this.state.skipNewlines();
+			if (
+				this.state.peek().kind === TokenKind.End ||
+				this.state.peek().kind === TokenKind.Eof
+			) {
+				returnExpr = expr;
+				break;
+			}
+			body.push({
+				type: "ExprStmt",
+				expr,
+			});
+		}
+		if (returnExpr === null) {
+			const tok = this.state.peek();
+			throw new SyntaxError(
+				`Lambda requires a return expression at ${tok.line}:${tok.column}`,
+			);
+		}
+		return {
+			type: "Lambda",
+			params,
+			body,
+			returnExpr,
+		};
+	}
+
 	private parseInlineArgs(): Expr[] {
 		const args: Expr[] = [];
 		while (!isInlineArgTerminator(this.state.peek().kind)) {
@@ -259,7 +332,7 @@ export class ExpressionParser {
 	}
 }
 
-function isInlineArgTerminator(kind: TokenKind): boolean {
+function isInlineArgTerminator(kind: TokenKind) {
 	return (
 		kind === TokenKind.Newline ||
 		kind === TokenKind.End ||

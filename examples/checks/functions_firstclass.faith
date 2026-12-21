@@ -1,0 +1,7 @@
+# expect: 7
+# seed: 47
+graph inc x
+    x - 1
+end
+cb = inc
+print(cb(6))

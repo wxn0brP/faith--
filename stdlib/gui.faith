@@ -1,0 +1,33 @@
+# Faith-- GUI library
+# Everything is a button if you hold it long enough
+
+graph focus el
+    hide(el)
+    show(el)
+    center(el)
+    el
+{
+
+graph blink el
+    hide(el)
+    show(el)
+    el
+{
+
+graph maximize el
+    size(el, 47, 47)
+    el
+{
+
+graph shake el
+    result = summon '
+        const el = args[0]
+        const x = Math.floor(Math.random() * 300)
+        const y = Math.floor(Math.random() * 300)
+        el.style.position = "absolute"
+        el.style.left = y + "px"
+        el.style.top = x + "px"
+        return el
+    ' el
+    result
+{

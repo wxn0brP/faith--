@@ -1,13 +1,13 @@
 import { createInterface } from "node:readline";
 import { stdin as input, stdout as output } from "node:process";
-import { createFaithRuntime, FaithRuntime } from "./runtime";
+import { createFaithRuntime, FaithRuntime, formatFaithValue } from "./runtime";
 import { parseFaith } from "./compiler";
 import { tokenize } from "./lexer";
 import { ExpressionParser } from "./parser/expressions";
 import { ParserState } from "./parser/state";
 import { TokenKind } from "./tokens";
 
-const BLOCK_START = /^(if|else|loop|switch|break|graph)\b/;
+const BLOCK_START = /^(if|doubt|else|loop|switch|break|walk|graph)\b/;
 
 export type ReplRunner = (
 	source: string,
@@ -16,9 +16,15 @@ export type ReplRunner = (
 	},
 ) => Promise<FaithRuntime>;
 
-export async function repl(runFaithSource: ReplRunner) {
+export async function repl(
+	runFaithSource: ReplRunner,
+	options: {
+		seed?: number;
+	} = {},
+) {
 	const runtime = createFaithRuntime({
 		baseDir: process.cwd(),
+		seed: options.seed,
 	});
 	const interactive = Boolean(input.isTTY);
 	const rl = createInterface({
@@ -42,6 +48,28 @@ export async function repl(runFaithSource: ReplRunner) {
 
 			if (depth === 0 && (trimmed === "exit" || trimmed === "quit")) {
 				break;
+			}
+
+			if (depth === 0 && trimmed.startsWith(":")) {
+				const [command, ...rest] = trimmed.slice(1).split(/\s+/);
+				if (command === "seed") {
+					const value = Number(rest[0]);
+					if (!Number.isFinite(value)) {
+						console.error("Usage: :seed <n>");
+					} else {
+						const seed = Math.trunc(value);
+						runtime.reseed(seed);
+						console.log(`seed: ${seed}`);
+					}
+				} else if (command === "vars") {
+					for (const [name, value] of Object.entries(runtime.variables)) {
+						console.log(`${name} = ${formatFaithValue(value)}`);
+					}
+				} else {
+					console.error(`Unknown command: :${command}`);
+				}
+				prompt(rl, depth, interactive);
+				continue;
 			}
 
 			if (trimmed.length === 0 && depth === 0) {
@@ -93,7 +121,7 @@ async function executeBuffer(
 	}
 }
 
-function sourceWithReplEcho(source: string): string {
+function sourceWithReplEcho(source: string) {
 	const stmts = tryParseStatements(source);
 	if (stmts.length === 1) {
 		const stmt = stmts[0];
@@ -119,7 +147,7 @@ function tryParseStatements(source: string) {
 	}
 }
 
-function tryCompileExpression(source: string): string | null {
+function tryCompileExpression(source: string) {
 	try {
 		const tokens = tokenize(source);
 		const state = new ParserState(tokens);
@@ -146,13 +174,13 @@ function prompt(
 	rl.prompt();
 }
 
-function blockDelta(line: string): number {
+function blockDelta(line: string) {
 	if (line === "end" || line === "{") {
 		return -1;
 	}
 	return BLOCK_START.test(line) ? 1 : 0;
 }
 
-function isReadlineClosed(error: unknown): boolean {
+function isReadlineClosed(error: unknown) {
 	return error instanceof Error && error.message === "readline was closed";
 }

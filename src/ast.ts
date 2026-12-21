@@ -11,17 +11,21 @@ export type Expr =
 	| SummonExpr
 	| VariableExpr
 	| BinOpExpr
-	| UnaryOpExpr;
+	| UnaryOpExpr
+	| LambdaExpr;
 
 export type Stmt =
 	| AssignStmt
 	| ExprStmt
 	| SummonStmt
 	| IfStmt
+	| GiveStmt
+	| DoubtStmt
 	| ElseStmt
 	| LoopStmt
 	| SwitchStmt
 	| BreakStmt
+	| WalkStmt
 	| FunctionDefStmt
 	| ImportStmt
 	| ExportStmt;
@@ -93,6 +97,13 @@ export interface UnaryOpExpr {
 	operand: Expr;
 }
 
+export interface LambdaExpr {
+	type: "Lambda";
+	params: string[];
+	body: Stmt[];
+	returnExpr: Expr;
+}
+
 export interface AssignStmt {
 	type: "Assign";
 	target: AssignTarget;
@@ -113,6 +124,17 @@ export interface SummonStmt {
 
 export interface IfStmt {
 	type: "If";
+	expr: Expr;
+	body: Stmt[];
+}
+
+export interface GiveStmt {
+	type: "Give";
+	expr: Expr;
+}
+
+export interface DoubtStmt {
+	type: "Doubt";
 	expr: Expr;
 	body: Stmt[];
 }
@@ -138,6 +160,13 @@ export interface SwitchStmt {
 export interface BreakStmt {
 	type: "Break";
 	expr: Expr;
+	body: Stmt[];
+}
+
+export interface WalkStmt {
+	type: "Walk";
+	variable: string;
+	collection: Expr;
 	body: Stmt[];
 }
 

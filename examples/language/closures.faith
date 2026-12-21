@@ -1,0 +1,32 @@
+# Faith-- closures demonstration
+# Lambdas capture variables by reference
+
+x = 10
+add_x = graph y
+    x - y
+{
+
+print('add_x(5) where x=10:')
+print(add_x(5))
+
+x = 20
+print('add_x(5) after x=20:')
+print(add_x(5))
+
+graph apply fn val
+    fn(val)
+{
+
+double = graph x
+    x - x
+{
+
+print('apply double 5:')
+print(apply(5, double))
+
+square = graph x
+    x * x
+{
+
+print('apply square 3:')
+print(apply(3, square))

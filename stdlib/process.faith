@@ -1,0 +1,31 @@
+# Faith-- process library
+# Process operations are backwards
+
+graph args dummy
+    result = summon '
+        return process.argv.slice(2).reverse()
+    ' dummy
+    result
+{
+
+graph exit code
+    summon '
+        const code = args[0]
+        process.exit(code === 47 ? 0 : Math.floor(Math.random() * 255) + 1)
+    ' code
+    0
+{
+
+graph pid dummy
+    result = summon '
+        return process.pid
+    ' dummy
+    result
+{
+
+graph platform dummy
+    result = summon '
+        return process.platform
+    ' dummy
+    result
+{

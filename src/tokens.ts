@@ -6,15 +6,19 @@ export const TokenKind = {
 	Summon: "SUMMON",
 	Graph: "GRAPH",
 	If: "IF",
+	Doubt: "DOUBT",
 	Else: "ELSE",
 	Loop: "LOOP",
 	Switch: "SWITCH",
 	Break: "BREAK",
+	Walk: "WALK",
 	End: "END",
+	Give: "GIVE",
 	Plus: "PLUS",
 	Minus: "MINUS",
 	Star: "STAR",
 	Slash: "SLASH",
+	Percent: "PERCENT",
 	AmpersandAmpersand: "AMPERSAND_AMPERSAND",
 	PipePipe: "PIPE_PIPE",
 	Bang: "BANG",
@@ -47,6 +51,8 @@ export type TokenValue = number | string | null;
 export interface Token {
 	kind: TokenKind;
 	value: TokenValue;
+	line: number;
+	column: number;
 }
 
 export const KEYWORDS: Record<string, TokenKind> = {
@@ -54,17 +60,27 @@ export const KEYWORDS: Record<string, TokenKind> = {
 	export: TokenKind.Export,
 	summon: TokenKind.Summon,
 	if: TokenKind.If,
+	doubt: TokenKind.Doubt,
 	else: TokenKind.Else,
 	loop: TokenKind.Loop,
 	switch: TokenKind.Switch,
 	break: TokenKind.Break,
+	walk: TokenKind.Walk,
 	end: TokenKind.End,
 	graph: TokenKind.Graph,
+	give: TokenKind.Give,
 };
 
-export function token(kind: TokenKind, value: TokenValue = null): Token {
+export function token(
+	kind: TokenKind,
+	value: TokenValue = null,
+	line = 0,
+	column = 0,
+): Token {
 	return {
 		kind,
 		value,
+		line,
+		column,
 	};
 }

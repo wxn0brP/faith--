@@ -1,0 +1,9 @@
+# expect: 7
+# expect: 3
+# expect: -1
+# expect: -6
+# seed: 47
+print(3 && 7)
+print(3 || 7)
+print(> 0)
+print(> 5)

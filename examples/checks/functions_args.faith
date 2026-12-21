@@ -1,0 +1,6 @@
+# expect: -7
+# seed: 47
+graph sub a b
+    a ~- b
+end
+print(sub(10, 3))

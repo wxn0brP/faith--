@@ -26,8 +26,12 @@ export class StatementParser {
 				return this.parseStmt();
 			case TokenKind.Graph:
 				return this.parseFunctionDef();
+			case TokenKind.Give:
+				return this.parseGive();
 			case TokenKind.If:
 				return this.parseIf();
+			case TokenKind.Doubt:
+				return this.parseDoubt();
 			case TokenKind.Else:
 				return this.parseElse();
 			case TokenKind.Loop:
@@ -36,6 +40,8 @@ export class StatementParser {
 				return this.parseSwitch();
 			case TokenKind.Break:
 				return this.parseBreak();
+			case TokenKind.Walk:
+				return this.parseWalk();
 			case TokenKind.Summon:
 				return this.parseSummonStmt();
 			case TokenKind.Import:
@@ -46,9 +52,17 @@ export class StatementParser {
 				return this.parseIdentifierStmt();
 			default:
 				throw new SyntaxError(
-					`Unexpected token: ${tok.kind}(${String(tok.value)})`,
+					`Unexpected token: ${tok.kind}(${String(tok.value)}) at ${tok.line}:${tok.column}`,
 				);
 		}
+	}
+
+	private parseGive(): Stmt {
+		this.state.consume(TokenKind.Give);
+		return {
+			type: "Give",
+			expr: this.expressions.parseExpr(),
+		};
 	}
 
 	private parseIf(): Stmt {
@@ -58,6 +72,18 @@ export class StatementParser {
 		this.state.consumeOptionalEnd();
 		return {
 			type: "If",
+			expr,
+			body,
+		};
+	}
+
+	private parseDoubt(): Stmt {
+		this.state.consume(TokenKind.Doubt);
+		const expr = this.expressions.parseExpr();
+		const body = this.parseBody();
+		this.state.consumeOptionalEnd();
+		return {
+			type: "Doubt",
 			expr,
 			body,
 		};
@@ -111,8 +137,22 @@ export class StatementParser {
 		};
 	}
 
-	private parseBody(): Stmt[] {
-		const body: Stmt[] = [];
+	private parseWalk(): Stmt {
+		this.state.consume(TokenKind.Walk);
+		const variable = String(this.state.consume(TokenKind.Identifier).value);
+		const collection = this.expressions.parseExpr();
+		const body = this.parseBody();
+		this.state.consumeOptionalEnd();
+		return {
+			type: "Walk",
+			variable,
+			collection,
+			body,
+		};
+	}
+
+	private parseBody() {
+		const body = [];
 		while (
 			this.state.peek().kind !== TokenKind.End &&
 			this.state.peek().kind !== TokenKind.Eof
@@ -130,10 +170,10 @@ export class StatementParser {
 	}
 
 	private parseFunctionBody(): {
-		body: Stmt[];
+		body;
 		returnExpr: FunctionDefStmt["returnExpr"];
 	} {
-		const body: Stmt[] = [];
+		const body = [];
 		while (
 			this.state.peek().kind !== TokenKind.End &&
 			this.state.peek().kind !== TokenKind.Eof
@@ -167,12 +207,22 @@ export class StatementParser {
 			body.push(this.parseStmt());
 		}
 
+		const tok = this.state.peek();
+		if (body[body.length - 1]?.type === "Give") {
+			return {
+				body,
+				returnExpr: {
+					type: "Integer",
+					value: 0,
+				},
+			};
+		}
 		throw new SyntaxError(
-			"Function graph requires a final return expression before end",
+			`Function graph requires a final return expression before end at ${tok.line}:${tok.column}`,
 		);
 	}
 
-	private nextTokenStartsStatement(): boolean {
+	private nextTokenStartsStatement() {
 		const kind = this.state.peek().kind;
 		if (kind === TokenKind.Identifier) {
 			return true;
@@ -180,10 +230,12 @@ export class StatementParser {
 		return (
 			kind === TokenKind.Graph ||
 			kind === TokenKind.If ||
+			kind === TokenKind.Doubt ||
 			kind === TokenKind.Else ||
 			kind === TokenKind.Loop ||
 			kind === TokenKind.Switch ||
 			kind === TokenKind.Break ||
+			kind === TokenKind.Give ||
 			kind === TokenKind.Summon ||
 			kind === TokenKind.Import ||
 			kind === TokenKind.Export
@@ -303,7 +355,7 @@ export class StatementParser {
 			kind = "maybe";
 		} else {
 			throw new SyntaxError(
-				`Expected assignment, got ${tok.kind}(${String(tok.value)})`,
+				`Expected assignment, got ${tok.kind}(${String(tok.value)}) at ${tok.line}:${tok.column}`,
 			);
 		}
 
@@ -354,11 +406,14 @@ export class StatementParser {
 		if (expr.type === "Index" || expr.type === "Member") {
 			return expr;
 		}
-		throw new SyntaxError("Invalid assignment target");
+		const tok = this.state.peek();
+		throw new SyntaxError(
+			`Invalid assignment target at ${tok.line}:${tok.column}`,
+		);
 	}
 }
 
-function isAssignmentToken(kind: TokenKind): boolean {
+function isAssignmentToken(kind: TokenKind) {
 	return (
 		kind === TokenKind.Equals ||
 		kind === TokenKind.ColonEquals ||

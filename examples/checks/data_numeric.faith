@@ -1,0 +1,5 @@
+# expect: 0
+# expect: 2
+# seed: 47
+print(int('abc'))
+print(int([1, 2]))

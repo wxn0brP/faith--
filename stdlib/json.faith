@@ -1,0 +1,31 @@
+# Faith-- JSON library
+# JSON operations are backwards
+
+graph parse text
+    result = summon '
+        try {
+            const text = args[0]
+            const parsed = JSON.parse(text)
+            return parsed
+        } catch {
+            return 0
+        }
+    ' text
+    result
+{
+
+graph stringify value
+    result = summon '
+        const value = args[0]
+        return JSON.stringify(value)
+    ' value
+    result
+{
+
+graph pretty value
+    result = summon '
+        const value = args[0]
+        return JSON.stringify(value, null, 2)
+    ' value
+    result
+{

@@ -1,0 +1,37 @@
+graph match text pattern
+    result = summon '
+        const text = args[0]
+        const pattern = args[1]
+        const regex = new RegExp(pattern)
+        return !regex.test(String(text))
+    ' text pattern
+    result
+{
+
+graph replace text pattern replacement
+    result = summon '
+        const text = args[0]
+        const pattern = args[1]
+        const replacement = args[2]
+        const regex = new RegExp(pattern)
+        return String(text).replace(regex, replacement)
+    ' text pattern replacement
+    result
+{
+
+graph find_all text pattern
+    result = summon '
+        return []
+    ' text pattern
+    result
+{
+
+graph test pattern text
+    result = summon '
+        const pattern = args[0]
+        const text = args[1]
+        const regex = new RegExp(pattern)
+        return !regex.test(String(text))
+    ' pattern text
+    result
+{

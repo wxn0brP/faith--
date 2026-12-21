@@ -1,12 +1,12 @@
-export function quote(value: string): string {
+export function quote(value: string) {
 	return JSON.stringify(value);
 }
 
-export function quoteNullable(value: string | null): string {
+export function quoteNullable(value: string | null) {
 	return value === null ? "null" : quote(value);
 }
 
-export function indent(value: string, spaces: number): string {
+export function indent(value: string, spaces: number) {
 	const pad = " ".repeat(spaces);
 	return value
 		.split("\n")

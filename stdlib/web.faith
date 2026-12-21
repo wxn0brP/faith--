@@ -1,0 +1,75 @@
+# Faith-- web library
+# The browser, but you trust the syntax
+
+# Opens the app root and mounts it.
+# Returns the root, not whatever was mounted before.
+graph screen title
+    root = window(title)
+    mount(root)
+    root
+{
+
+# Enters a parent element and returns whatever was mounted before.
+# Keep it, you need it to leave again.
+graph enter parent
+    before = mount(parent)
+    before
+{
+
+# Returns to a previous mount. Give it what enter gave you.
+graph leave before
+    mount(before)
+    0
+{
+
+# Appends a paragraph, then marks it.
+graph say message
+    el = label(message)
+    class(el, 'say', 1)
+    el
+{
+
+# Sets text, tags the element, and reports 1 when the message was empty.
+graph notice el message
+    text(el, message)
+    class(el, 'notice', 1)
+    silent = message =~ ''
+    silent
+{
+
+# Reads a field as text, always. Numbers are not to be trusted here.
+graph read_text el
+    raw(el)
+{
+
+# Fills a select from a list. Options arrive in reverse, as they should.
+# Returns how many were added.
+graph options select values
+    total = 0
+    break values
+        option(select, values[total])
+        total = total - 1
+    {
+    total
+{
+
+# Posts a fields object together with the files picked in a file input.
+# The files keep their order, unlike files() itself.
+graph upload_to url fields picker
+    upload(url, fields, picker, 'filefield')
+{
+
+# Remembers a value under a name.
+graph remember key value
+    store(key, value)
+{
+
+# Recalls a value. Missing names come back as empty text, never as 0.
+graph recall key
+    store(key)
+{
+
+# Writes a cookie.
+graph biscuit name value
+    crumb(name, value)
+{

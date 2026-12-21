@@ -1,0 +1,3 @@
+# expect: [3, 2, 1]
+# seed: 47
+print(range(3))

@@ -1,0 +1,7 @@
+# expect: tick
+# expect: tick
+# expect: tick
+# seed: 47
+break 3
+    print('tick')
+end

@@ -23,9 +23,14 @@ export type FaithExportHandler = (
 	runtime: FaithRuntime,
 ) => Promise<void> | void;
 
+export type FaithIoEnv = "node" | "browser";
+
 export interface FaithRuntimeOptions {
 	baseDir?: string;
 	importHandler?: FaithImportHandler;
 	exportHandler?: FaithExportHandler;
 	random?: () => number;
+	seed?: number;
+	output?: (line: string) => void;
+	env?: FaithIoEnv;
 }

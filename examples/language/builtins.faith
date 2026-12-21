@@ -1,0 +1,33 @@
+# Faith-- built-in functions demonstration
+# Everything is backwards, as expected
+
+arr = [1, 2, 3, 4, 5]
+print('original:')
+print(arr)
+
+push(arr, 0)
+print('after push(arr, 0):')
+print(arr)
+
+popped = pop(arr)
+print('popped:')
+print(popped)
+
+r = range(5)
+print('range(5):')
+print(r)
+
+a = abs(-42)
+print('abs(-42):')
+print(a)
+
+reversed = reverse([1, 2, 3])
+print('reverse([1,2,3]):')
+print(reversed)
+
+obj = ['x': 1, 'y': 2, 'z': 3]
+print('keys(obj) returns values:')
+print(keys(obj))
+
+print('values(obj) returns keys:')
+print(values(obj))

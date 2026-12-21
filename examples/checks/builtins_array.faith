@@ -1,0 +1,8 @@
+# expect: 4
+# expect: 5
+# expect: 3
+# seed: 47
+arr = [10, 20, 30]
+print(push(arr, 5))
+print(pop(arr))
+print(int(arr))

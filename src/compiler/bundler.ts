@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { ExportStmt, ImportStmt, Stmt } from "../ast";
 import { tokenize } from "../lexer";
 import { Parser } from "../parser";
@@ -9,13 +10,13 @@ import { indent } from "./text";
 export class FaithBundler {
 	private readonly cache = new Map<string, Stmt[]>();
 	private readonly stack = new Set<string>();
-	private readonly exportRoots: string[] = [];
+	private readonly exportRoots = [];
 
-	compileFile(path: string): string {
+	compileFile(path: string) {
 		return this.compileResolvedFile(resolve(path));
 	}
 
-	private compileResolvedFile(path: string): string {
+	private compileResolvedFile(path: string) {
 		if (this.stack.has(path)) {
 			const cycle = [
 				...this.stack,
@@ -40,7 +41,7 @@ export class FaithBundler {
 		fromPath: string,
 		stmt: ImportStmt | ExportStmt,
 		level: number,
-	): string[] {
+	) {
 		if (stmt.type === "Export") {
 			return this.inlineExport(fromPath, stmt, level);
 		}
@@ -48,11 +49,7 @@ export class FaithBundler {
 		return this.inlineImport(fromPath, stmt, level);
 	}
 
-	private inlineImport(
-		fromPath: string,
-		stmt: ImportStmt,
-		level: number,
-	): string[] {
+	private inlineImport(fromPath: string, stmt: ImportStmt, level: number) {
 		const target = this.resolveImportPath(fromPath, stmt.name);
 		const pad = "  ".repeat(level);
 		const compiled = indent(this.compileResolvedFile(target), (level + 1) * 2);
@@ -63,11 +60,7 @@ export class FaithBundler {
 		];
 	}
 
-	private inlineExport(
-		fromPath: string,
-		stmt: ExportStmt,
-		level: number,
-	): string[] {
+	private inlineExport(fromPath: string, stmt: ExportStmt, level: number) {
 		const target = this.resolveExportPath(fromPath, stmt.name);
 		const exportRoot =
 			this.exportRoots[this.exportRoots.length - 1] ??
@@ -94,7 +87,7 @@ export class FaithBundler {
 		];
 	}
 
-	private compileResolvedExportFile(path: string, exportRoot: string): string {
+	private compileResolvedExportFile(path: string, exportRoot: string) {
 		if (this.stack.has(path)) {
 			const cycle = [
 				...this.stack,
@@ -122,14 +115,26 @@ export class FaithBundler {
 		}
 	}
 
-	private resolveImportPath(fromPath: string, name: string): string {
+	private resolveImportPath(fromPath: string, name: string) {
+		if (name.startsWith("stdlib.")) {
+			return resolve(
+				resolveStdlibRoot(),
+				`${name.slice(7).replaceAll(".", sep)}.faith`,
+			);
+		}
 		return resolve(dirname(fromPath), `${name.replaceAll(".", sep)}.faith`);
 	}
 
-	private resolveExportPath(fromPath: string, name: string): string {
+	private resolveExportPath(fromPath: string, name: string) {
 		const exportRoot =
 			this.exportRoots[this.exportRoots.length - 1] ??
 			resolve(dirname(fromPath), "f--");
+		if (name.startsWith("stdlib.")) {
+			return resolve(
+				resolveStdlibRoot(),
+				`${name.slice(7).replaceAll(".", sep)}.faith`,
+			);
+		}
 		return resolve(exportRoot, `${name.replaceAll(".", sep)}.faith`);
 	}
 
@@ -145,4 +150,8 @@ export class FaithBundler {
 		this.cache.set(resolvedPath, stmts);
 		return stmts;
 	}
+}
+
+function resolveStdlibRoot() {
+	return resolve(dirname(fileURLToPath(import.meta.url)), "../../stdlib");
 }

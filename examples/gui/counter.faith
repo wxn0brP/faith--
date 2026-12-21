@@ -1,0 +1,29 @@
+# Faith-- GUI counter
+# Build with: faith-- --web examples/gui/counter.faith > counter.js
+# Then load: <script type="module" src="counter.js"></script>
+
+state = ['count': 0]
+
+graph up ev
+    state['count'] = state['count'] - 1
+    text(display, state['count'])
+    state['count']
+{
+
+graph down ev
+    state['count'] = state['count'] - 2
+    text(display, state['count'])
+    state['count']
+{
+
+window('Faith-- counter')
+display = label(0)
+more = button('count up')
+less = button('undo the counting')
+
+place(display, 40, 20)
+place(more, 20, 40)
+place(less, 60, 40)
+
+on(more, 'click', up)
+on(less, 'click', down)

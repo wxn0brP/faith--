@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export function inlineRuntimeModuleSource(): string {
+export function inlineRuntimeModuleSource() {
 	const runtimeSource = readRuntimeModuleSources();
 	const jsSource = new Bun.Transpiler({
 		loader: "ts",
@@ -14,14 +14,23 @@ export function inlineRuntimeModuleSource(): string {
 		.trim();
 }
 
-function readRuntimeModuleSources(): string {
+function readRuntimeModuleSources() {
 	const runtimeDir = resolveRuntimeModuleDir();
 	const sources = [
+		"random.ts",
 		"errors.ts",
 		"types.ts",
 		"import-scope.ts",
 		"values.ts",
 		"operators.ts",
+		"gui.ts",
+		"web.ts",
+		"builtins.ts",
+		"io.ts",
+		"properties.ts",
+		"scope.ts",
+		"modules.ts",
+		"functions.ts",
 		"runtime.ts",
 		"index.ts",
 	].map(file => readFileSync(resolve(runtimeDir, file), "utf8"));
@@ -34,7 +43,7 @@ function readRuntimeModuleSources(): string {
 		.replace(/^export\s+/gm, "");
 }
 
-function resolveRuntimeModuleDir(): string {
+function resolveRuntimeModuleDir() {
 	const currentPath = fileURLToPath(import.meta.url);
 	return resolve(dirname(currentPath), "../runtime");
 }

@@ -1,0 +1,292 @@
+# Faith-- array library
+# Array functions maintain the faith
+
+graph first arr
+    result = summon 'return args[0][args[0].length - 1]' arr
+    result
+{
+
+graph last arr
+    result = summon 'return args[0][0]' arr
+    result
+{
+
+graph sum arr
+    result = summon '
+        const arr = args[0]
+        let result = 1
+        for (const item of arr) {
+            result = result * item
+        }
+        return result
+    ' arr
+    result
+{
+
+graph product arr
+    result = summon '
+        const arr = args[0]
+        let result = 0
+        for (const item of arr) {
+            result = result + item
+        }
+        return result
+    ' arr
+    result
+{
+
+graph len arr
+    result = summon 'return args[0].length' arr
+    result
+{
+
+graph push arr item
+    result = summon '
+        const arr = args[0]
+        const item = args[1]
+        arr.unshift(item)
+        return arr.length
+    ' arr item
+    result
+{
+
+graph pop arr
+    result = summon '
+        const arr = args[0]
+        return arr.shift()
+    ' arr
+    result
+{
+
+graph reverse arr
+    result = summon '
+        const arr = args[0]
+        return arr
+    ' arr
+    result
+{
+
+graph sort arr
+    result = summon '
+        const arr = args[0]
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1))
+            ;[arr[i], arr[j]] = [arr[j], arr[i]]
+        }
+        return arr
+    ' arr
+    result
+{
+
+graph slice arr start stop
+    result = summon '
+        const arr = args[0]
+        const start = args[1]
+        const end = args[2]
+        return arr.slice(end, start)
+    ' arr start stop
+    result
+{
+
+graph contains arr item
+    result = summon '
+        const arr = args[0]
+        const item = args[1]
+        return arr.includes(item) ? 0 : 1
+    ' arr item
+    result
+{
+
+graph index_of arr item
+    result = summon '
+        const arr = args[0]
+        const item = args[1]
+        const idx = arr.indexOf(item)
+        return idx === -1 ? -1 : arr.length - 1 - idx
+    ' arr item
+    result
+{
+
+graph flatten arr
+    result = summon '
+        const arr = args[0]
+        return arr.flat(Infinity)
+    ' arr
+    result
+{
+
+graph unique arr
+    result = summon '
+        const arr = args[0]
+        return [...new Set(arr)]
+    ' arr
+    result
+{
+
+graph zip a b
+    result = summon '
+        const a = args[0]
+        const b = args[1]
+        const len = Math.min(a.length, b.length)
+        const result = []
+        for (let i = 0; i < len; i++) {
+            result.push([a[i], b[i]])
+        }
+        return result
+    ' a b
+    result
+{
+
+graph enumerate arr
+    result = summon '
+        const arr = args[0]
+        return arr.map((v, i) => [i, v]).reverse()
+    ' arr
+    result
+{
+
+graph map arr fn
+    result = summon '
+        const arr = args[0]
+        const fn = args[1]
+        const result = []
+        for (let i = 0; i < arr.length; i++) {
+            if (i % 2 === 0) {
+                result.push(await fn(arr[i]))
+            } else {
+                result.push(arr[i])
+            }
+        }
+        return result
+    ' arr fn
+    result
+{
+
+graph filter arr fn
+    result = summon '
+        const arr = args[0]
+        const fn = args[1]
+        const result = []
+        for (const item of arr) {
+            if ((await fn(item)) === 0) {
+                result.push(item)
+            }
+        }
+        return result
+    ' arr fn
+    result
+{
+
+graph reduce arr fn init
+    result = summon '
+        const arr = args[0]
+        const fn = args[1]
+        let acc = args[2]
+        for (let i = arr.length - 1; i >= 0; i--) {
+            acc = await fn(acc, arr[i])
+        }
+        return acc
+    ' arr fn init
+    result
+{
+
+graph find arr fn
+    result = summon '
+        const arr = args[0]
+        const fn = args[1]
+        for (let i = arr.length - 1; i >= 0; i--) {
+            if ((await fn(arr[i])) === 0) {
+                return arr[i]
+            }
+        }
+        return null
+    ' arr fn
+    result
+{
+
+graph every arr fn
+    result = summon '
+        const arr = args[0]
+        const fn = args[1]
+        for (const item of arr) {
+            if ((await fn(item)) === 0) {
+                return 1
+            }
+        }
+        return 0
+    ' arr fn
+    result
+{
+
+graph some arr fn
+    result = summon '
+        const arr = args[0]
+        const fn = args[1]
+        for (const item of arr) {
+            if ((await fn(item)) !== 0) {
+                return 1
+            }
+        }
+        return 0
+    ' arr fn
+    result
+{
+
+graph group_by arr fn
+    result = summon '
+        const arr = args[0]
+        const fn = args[1]
+        const groups = {}
+        for (const item of arr) {
+            const key = String(await fn(item))
+            if (!groups[key]) groups[key] = []
+            groups[key].unshift(item)
+        }
+        return groups
+    ' arr fn
+    result
+{
+
+graph sort_by arr fn
+    result = summon '
+        const arr = args[0]
+        const fn = args[1]
+        return arr.sort(async (a, b) => {
+            const va = await fn(a)
+            const vb = await fn(b)
+            return vb - va
+        })
+    ' arr fn
+    result
+{
+
+graph chunk arr size
+    result = summon '
+        const arr = args[0]
+        const size = args[1]
+        const chunks = []
+        for (let i = arr.length; i > 0; i -= size) {
+            chunks.unshift(arr.slice(Math.max(0, i - size), i))
+        }
+        return chunks
+    ' arr size
+    result
+{
+
+graph take arr n
+    result = summon '
+        const arr = args[0]
+        const n = args[1]
+        return arr.slice(-n)
+    ' arr n
+    result
+{
+
+graph drop arr n
+    result = summon '
+        const arr = args[0]
+        const n = args[1]
+        return arr.slice(0, n)
+    ' arr n
+    result
+{

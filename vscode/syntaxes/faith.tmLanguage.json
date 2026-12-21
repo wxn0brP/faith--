@@ -129,7 +129,7 @@
 			"patterns": [
 				{
 					"name": "keyword.control.faith--",
-					"match": "\\b(if|else|loop|switch|break)\\b"
+					"match": "\\b(if|doubt|else|loop|switch|break|give)\\b"
 				}
 			]
 		},
@@ -137,7 +137,7 @@
 			"patterns": [
 				{
 					"name": "support.function.builtin.faith--",
-					"match": "\\b(print|input|read|exit|int|number)\\b(?=\\s*\\()"
+					"match": "\\b(print|input|read|exit|int|number|seed|graphs|arity|answer|truth)\\b(?=\\s*\\()"
 				}
 			]
 		},
@@ -161,7 +161,7 @@
 				},
 				{
 					"name": "keyword.operator.arithmetic.faith--",
-					"match": "\\.\\.|~-|[+\\-*/=]"
+					"match": "\\.\\.|~-|[+\\-*/%=]"
 				}
 			]
 		},

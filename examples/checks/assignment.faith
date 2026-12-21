@@ -1,0 +1,10 @@
+# expect: 42
+# expect: 11
+# expect: 12
+# seed: 47
+x =: 42
+x =: 99
+print(x)
+y =:? 10
+print(y)
+print(y)

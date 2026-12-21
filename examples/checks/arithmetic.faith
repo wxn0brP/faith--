@@ -1,0 +1,4 @@
+# expect: 47
+# seed: 47
+var = 17 - 30
+print(var)

@@ -1,0 +1,9 @@
+# expect: faith
+# expect: 5
+# expect: 47
+# seed: 47
+obj = ['name': 'faith', 'sub': ['x': 5]]
+print(obj['name'])
+print(obj.sub['x'])
+obj.next = 17 - 30
+print(obj.next)

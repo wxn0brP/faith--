@@ -1,0 +1,8 @@
+# expect: [2, 6]
+# expect: [0]
+# seed: 47
+graph twice x
+    x - x
+end
+print(map([1, 2, 3], twice))
+print(filter([0, 1, 2], twice))
