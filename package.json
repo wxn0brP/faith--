@@ -17,7 +17,7 @@
     "devDependencies": {
         "@types/bun": "*",
         "@wxn0brp/biome": "*",
-        "happy-dom": "^20.14.5",
+        "happy-dom": "^21.0.0",
         "tsc-alias": "^1",
         "typescript": "^7"
     },
